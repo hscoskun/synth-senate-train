@@ -22,7 +22,7 @@ the Hugging Face dataset `synth-senate/data`.
 ## Setup on Great Lakes (once)
 
 ```bash
-git clone https://github.com/<owner>/synth-senate-train.git
+git clone https://github.com/hscoskun/synth-senate-train.git
 cd synth-senate-train
 bash slurm/setup_greatlakes.sh      # installs uv + packages
 uv run hf auth login                # paste a Hugging Face token
@@ -30,13 +30,27 @@ uv run hf auth login                # paste a Hugging Face token
 
 Llama models are gated: request access on the model's Hugging Face page first.
 
+Notes from the first setup:
+- The repo pins Python 3.12 (`.python-version`) and uv's own Python build. Great Lakes' system
+  Python lacks the C headers that PyTorch/Triton need on GPU nodes, which crashes training.
+  If you set up before this fix: `rm -rf .venv && uv sync`.
+- `/home` is limited to 80 GB and Llama-8B is ~16 GB. If your home is nearly full, point the
+  model cache to scratch before running: `export HF_HOME=/scratch/<path>/huggingface`
+  (add it to `~/.bashrc` to keep it). Check usage with `home-quota`.
+
 ## Running
 
 `--data` is either a local folder or `hf:<path inside synth-senate/data>`.
 
+Add `--time=00:30:00` (before the script name) for short jobs; they get a GPU sooner than the
+default 4-hour request.
+
 ```bash
-# quick check on a few examples (any GPU job)
-sbatch slurm/train.sbatch hf:<path> results/debug --max-train 64 --epochs 1
+# smoke test with made-up data (no Hugging Face login needed), ~5 min
+uv run python scripts/make_toy_data.py
+sbatch --time=00:30:00 slurm/train.sbatch data/toy_easy results/toy --model Qwen/Qwen2.5-0.5B-Instruct --epochs 4 --eval-every 5
+sbatch --time=00:30:00 slurm/eval.sbatch data/toy_easy results/toy/eval --model Qwen/Qwen2.5-0.5B-Instruct --adapter results/toy/final
+# expected: val_acc and test accuracy reach 1.0 (tested 2026-11-29 on spgpu)
 
 # fine-tune (S1/S2)
 sbatch slurm/train.sbatch hf:<path> results/S1-<bioguide>

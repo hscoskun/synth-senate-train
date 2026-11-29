@@ -30,6 +30,9 @@ packages = ["src/senate_train"]
 # build, so the lock file only targets Linux. On a Mac, use `uvx ruff` for
 # linting and run everything else on Great Lakes.
 environments = ["sys_platform == 'linux'"]
+# Use uv's own Python build (it ships the C headers that Triton needs to compile kernels on
+# Great Lakes GPU nodes; the system Python there does not have them).
+python-preference = "only-managed"
 
 [tool.ruff]
 line-length = 100
