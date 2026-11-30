@@ -87,6 +87,8 @@ def main():
     val_rows = load_split(args.data, "val", args.prompt_field, args.answer_field)
     if args.max_train:
         train_rows = train_rows[: args.max_train]
+    if isinstance(train_rows[0]["prompt"], list):  # chat-turn prompts always use the chat template
+        args.chat_template = True
     print("train labels:", label_counts(train_rows), "| val labels:", label_counts(val_rows))
 
     model, tok = load_model_and_tokenizer(args.model, lora=args.lora, lora_r=args.lora_r,

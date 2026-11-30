@@ -59,6 +59,8 @@ def main():
     rows = load_split(args.data, args.split, args.prompt_field, args.answer_field)
     if args.limit:
         rows = rows[: args.limit]
+    if isinstance(rows[0]["prompt"], list):  # chat-turn prompts always use the chat template
+        args.chat_template = True
     try:
         train_counts = label_counts(load_split(args.data, "train", args.prompt_field,
                                                args.answer_field))
@@ -79,7 +81,8 @@ def main():
     for r, sc in zip(rows, scores):
         pred = choices[max(range(len(choices)), key=sc.__getitem__)]
         preds.append({"id": r["id"], "gold": r["answer"], "pred": pred,
-                      "scores": dict(zip(choices, sc)), "correct": pred == r["answer"]})
+                      "scores": dict(zip(choices, sc)), "correct": pred == r["answer"],
+                      "meta": r["meta"]})
 
     out = Path(args.out)
     write_jsonl(out / "predictions.jsonl", preds)

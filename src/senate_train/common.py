@@ -5,6 +5,8 @@ from __future__ import annotations
 import torch
 import torch.nn.functional as F
 
+_warned_truncation = False
+
 
 def tokenize_prompt_and_output(prompt_strs, output_strs, tokenizer, max_prompt_tokens=None):
     """Tokenize prompt+output pairs.
@@ -19,6 +21,11 @@ def tokenize_prompt_and_output(prompt_strs, output_strs, tokenizer, max_prompt_t
     seqs, masks = [], []
     for p, o in zip(prompt_ids, output_ids):
         if max_prompt_tokens is not None and len(p) > max_prompt_tokens:
+            global _warned_truncation
+            if not _warned_truncation:
+                print(f"WARNING: prompt of {len(p)} tokens cut to the last {max_prompt_tokens} "
+                      "(raise --max-prompt-tokens to keep it whole)", flush=True)
+                _warned_truncation = True
             p = p[-max_prompt_tokens:]
         # Chat templates already start with BOS; plain prompts get one added.
         if bos is not None and (not p or p[0] != bos):

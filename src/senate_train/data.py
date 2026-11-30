@@ -39,8 +39,21 @@ def find_split_file(folder: Path, split: str) -> Path:
     raise FileNotFoundError(f"no unique {split} file in {folder}: {[p.name for p in matches]}")
 
 
-def load_split(source: str, split: str, prompt_field="question", answer_field="answer"):
-    """Return a list of {"id", "prompt", "answer"} dicts."""
+def _split_messages(msgs):
+    """Drop a trailing assistant turn (it holds the answer) and return the rest."""
+    msgs = list(msgs)
+    if msgs and msgs[-1].get("role") == "assistant":
+        msgs = msgs[:-1]
+    return msgs
+
+
+def load_split(source: str, split: str, prompt_field="messages", answer_field="label"):
+    """Return a list of {"id", "prompt", "answer", "meta"} dicts.
+
+    Default format (make-dataset): {"id", "messages": [chat turns], "label": "Yea"/"Nay", "meta"}.
+    The final assistant turn in `messages` is removed so the model never sees the answer.
+    A plain-text prompt field (e.g. --prompt-field question --answer-field answer) also works.
+    """
     path = find_split_file(resolve_dataset_dir(source), split)
     rows = []
     with open(path) as f:
@@ -51,13 +64,25 @@ def load_split(source: str, split: str, prompt_field="question", answer_field="a
             if prompt_field not in r or answer_field not in r:
                 raise KeyError(f"{path.name} line {i + 1}: expected fields "
                                f"'{prompt_field}' and '{answer_field}', got {list(r)}")
-            rows.append({"id": r.get("id", i), "prompt": r[prompt_field],
-                         "answer": str(r[answer_field]).strip()})
+            prompt = r[prompt_field]
+            if isinstance(prompt, list):
+                prompt = _split_messages(prompt)
+            rows.append({"id": r.get("id", i), "prompt": prompt,
+                         "answer": str(r[answer_field]).strip(), "meta": r.get("meta")})
     return rows
 
 
-def format_prompt(prompt: str, tokenizer=None, chat_template=False, system=None) -> str:
-    """Plain mode: prompt + newline + 'Answer:'. Chat mode: the model's chat template."""
+def format_prompt(prompt, tokenizer=None, chat_template=False, system=None) -> str:
+    """prompt is either a list of chat turns (make-dataset) or a plain string.
+
+    Chat turns always go through the model's chat template. A plain string uses the chat
+    template if chat_template=True, otherwise becomes 'prompt + newline + Answer:'.
+    """
+    if isinstance(prompt, list):
+        msgs = prompt
+        if system and not any(m.get("role") == "system" for m in msgs):
+            msgs = [{"role": "system", "content": system}] + msgs
+        return tokenizer.apply_chat_template(msgs, add_generation_prompt=True, tokenize=False)
     if chat_template:
         msgs = ([{"role": "system", "content": system}] if system else []) + \
                [{"role": "user", "content": prompt}]

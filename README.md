@@ -7,16 +7,18 @@ the Hugging Face dataset `synth-senate/data`.
 
 ## How it works
 
-- **Input:** a dataset folder with `train.jsonl`, `val.jsonl`, `test.jsonl`. Each line has a
-  `question` (the prompt) and an `answer` (`Yea` / `Nay`). Field names can be changed with
-  `--prompt-field` / `--answer-field`.
+- **Input:** a `make-dataset` folder with `train.jsonl`, `val.jsonl`, `test.jsonl`. Each line is
+  `{id, messages, label, meta}`: `messages` is the chat prompt (its final assistant turn, which
+  holds the answer, is dropped before training/scoring), `label` is `Yea` / `Nay`, and `meta` is
+  copied into the predictions for analysis. Plain-text prompts also work with
+  `--prompt-field question --answer-field answer`.
 - **Training (`scripts/run_sft.py`):** supervised fine-tuning on the answer tokens only. With
   `--lora`, the base model stays frozen and a small LoRA adapter is trained (needed for 8B on
   one A40).
 - **Prediction (`scripts/evaluate.py`):** no free-text generation. For each vote, the model
   scores `Yea` and `Nay` and picks the more likely one. This works for both the untrained model
   (baselines, prompting experiments) and fine-tuned adapters.
-- **Outputs:** `predictions.jsonl` (id, gold, pred, scores, correct) and `metrics.json`
+- **Outputs:** `predictions.jsonl` (id, gold, pred, scores, correct, meta) and `metrics.json`
   (accuracy, per-label accuracy, macro accuracy, always-Yea / always-Nay baselines).
 
 ## Setup on Great Lakes (once)
@@ -57,7 +59,7 @@ sbatch slurm/eval.sbatch hf:<path> results/P1-<bioguide>
 Logs go to `logs/`. Only one GPU job at a time on the class account; max 4 hours.
 
 Useful options: `--model` (default `meta-llama/Llama-3.1-8B-Instruct`), `--chat-template`
-(on by default in the sbatch files), `--max-prompt-tokens` (default 3072; long prompts are cut
+(on by default in the sbatch files), `--max-prompt-tokens` (default 4096; long prompts are cut
 from the left so the vote question stays), `--choices` (default `Yea,Nay`).
 
 ## Layout
