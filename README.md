@@ -59,7 +59,7 @@ sbatch slurm/eval.sbatch hf:<path> results/P1-<bioguide>
 Logs go to `logs/`. Only one GPU job at a time on the class account; max 4 hours.
 
 Useful options: `--model` (default `meta-llama/Llama-3.1-8B-Instruct`), `--chat-template`
-(on by default in the sbatch files), `--max-prompt-tokens` (default 4096; long prompts are cut
+(on by default in the sbatch files), `--max-prompt-tokens` (default 8192; long prompts are cut
 from the left so the vote question stays), `--choices` (default `Yea,Nay`).
 
 ## Layout
