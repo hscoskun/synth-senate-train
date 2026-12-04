@@ -88,8 +88,9 @@ def save_model(model, tok, out_dir):
     out_dir.mkdir(parents=True, exist_ok=True)
     if hasattr(model, "peft_config"):
         model.save_pretrained(out_dir)
-    else:
-        model.to(torch.bfloat16).save_pretrained(out_dir)
+    else:  # bf16 copy on CPU; leaves the (possibly still training) model untouched
+        state = {k: v.detach().to("cpu", torch.bfloat16) for k, v in model.state_dict().items()}
+        model.save_pretrained(out_dir, state_dict=state)
     tok.save_pretrained(out_dir)
 
 
