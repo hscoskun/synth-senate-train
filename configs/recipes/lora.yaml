@@ -1,0 +1,30 @@
+# Default recipe: LoRA fine-tuning of the base Llama 3.1 8B (experiments S1, G1).
+# Every setting and its meaning: README "Recipes". Override one with
+#   senate-train run DATASET --set train.epochs=1 --tag 1ep
+model: meta-llama/Llama-3.1-8B
+model_revision: null          # pinned automatically to the downloaded commit (see run.yaml)
+prompt_format: plain          # base model: no chat template (see README)
+choices: [Yea, Nay]
+max_prompt_tokens: 16384      # longer prompts stop the run; nothing is cut silently
+train:
+  lora: {r: 16, alpha: 32, dropout: 0.05, target_modules: all-linear}
+  epochs: 2                   # upper bound; set 1 if prompts stay ~8.3k tokens
+  early_stopping_patience: 2  # stop after 2 validations without improvement
+  evals_per_epoch: 4          # plus one before training (eval_at_start)
+  eval_at_start: true
+  select_by: val_nll          # val_nll | val_accuracy | val_balanced_accuracy
+  lr: 2.0e-4
+  warmup_ratio: 0.05
+  weight_decay: 0.0
+  batch_size: 32              # examples per optimizer step (one example per forward pass)
+  grad_clip: 1.0
+  gradient_checkpointing: true
+  max_val_examples: 1000      # validation sample, stratified by senator (S1 uses all)
+  max_train_examples: null    # debugging only
+  checkpoint_minutes: 30
+  max_steps: null             # debugging / benchmarking only
+eval:
+  splits: [val, test]
+  senators: null              # e.g. [C001035, B001261]: score only these senators
+  max_examples_per_senator: null
+  chunk_size: 128             # predictions are saved every chunk (resumable)

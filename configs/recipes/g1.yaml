@@ -1,0 +1,5 @@
+# G1: one pooled model trained on many senators; scored on the senators that have S1 runs,
+# so G1 and S1 can be compared on the same test examples (joined by id).
+extends: lora
+eval:
+  senators: [C001035, B001261, W000805, C001095, K000383, S001181]

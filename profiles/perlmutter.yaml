@@ -1,0 +1,21 @@
+# Machine profile: NERSC Perlmutter (written by `senate-train setup`; edit freely).
+# Big files must live on $SCRATCH: compute nodes cannot lock or mmap files in $HOME or CFS.
+user: '{{user}}'                    # your name; recorded in every run and upload
+machine: perlmutter
+launcher: slurm
+workdir: '{{workdir}}'              # runs/, checkpoints, logs, throughput.json
+hf_home: '{{hf_home}}'              # Hugging Face cache (Llama 3.1 8B ~16 GB, datasets)
+hf_token_path: '{{hf_token_path}}'  # the token saved by `hf auth login`
+gpu_family: A100                    # `-C gpu` gives an A100 (40 or 80 GB)
+gpus: 1
+max_time: '48:00:00'                # shared QOS limit; longer runs continue in new jobs
+charge_per_gpu_hour: 0.25           # shared QOS: one GPU is a quarter node
+charge_unit: node-hours
+sbatch:                             # each line becomes "#SBATCH --key=value"
+  account: '{{account}}'
+  constraint: gpu
+  qos: shared
+  gpus: 1
+  cpus-per-task: 32
+interactive: '-A {{account}} -C gpu -q shared_interactive --gpus 1 -c 32 -t 00:30:00'
+setup: []                           # shell lines run at the start of every job

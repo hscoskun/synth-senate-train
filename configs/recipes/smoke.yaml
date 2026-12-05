@@ -1,0 +1,12 @@
+# Smoke test only (toy data from `senate-train smoke-test`): a tiny ungated model, a few
+# minutes on any GPU. Expect test accuracy >= 0.95. Not for real experiments.
+extends: lora
+model: Qwen/Qwen2.5-0.5B-Instruct
+max_prompt_tokens: 2048
+train:
+  epochs: 4
+  early_stopping_patience: null
+  evals_per_epoch: 2
+  batch_size: 16
+  max_val_examples: 100
+  checkpoint_minutes: 5

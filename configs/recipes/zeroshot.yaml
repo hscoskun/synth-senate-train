@@ -1,0 +1,4 @@
+# No training: score val + test with the base model as it is.
+# On an S1 dataset this is experiment P2 (persona prompt + past votes; same dataset as S1).
+extends: lora
+train: null

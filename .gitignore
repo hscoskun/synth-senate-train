@@ -1,11 +1,16 @@
 .venv/
 __pycache__/
 *.pyc
+.pytest_cache/
+.ruff_cache/
 results/
 logs/
 data/
 checkpoints/
 *.safetensors
 *.bin
+*.pt
 .env
 .DS_Store
+# machine profile written by `senate-train setup` (paths, accounts)
+profile.yaml

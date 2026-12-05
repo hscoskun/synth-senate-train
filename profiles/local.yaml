@@ -1,0 +1,10 @@
+# Machine profile: any single machine without a scheduler (a GPU box, or a CPU for the toy
+# smoke test). `senate-train run` runs in the terminal (use tmux on shared machines).
+user: '{{user}}'                    # your name; recorded in every run and upload
+machine: local
+launcher: local
+workdir: '{{workdir}}'              # runs/, checkpoints, logs, throughput.json
+hf_home: '{{hf_home}}'              # Hugging Face cache
+hf_token_path: '{{hf_token_path}}'  # the token saved by `hf auth login`
+gpus: 1
+max_time: null

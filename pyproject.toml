@@ -1,22 +1,33 @@
 [project]
 name = "senate-train"
-version = "0.1.0"
-description = "Fine-tuning and evaluation of LLMs for senator vote prediction (synth-senate)"
+version = "0.2.0"
+description = "Train, validate, test and publish LLM senator-vote models (synth-senate)"
 readme = "README.md"
 requires-python = ">=3.12"
+# Core: everything a laptop needs (profiles, Hugging Face, results, metrics). No torch.
 dependencies = [
-    # Same versions as the HW3 staff run on Great Lakes (A40, CUDA 13 driver).
-    "torch==2.13.0",
-    "transformers==5.17.0",
-    "accelerate==1.15.0",
-    "safetensors==0.8.0",
     "huggingface_hub>=1.0",
-    "peft>=0.17",
+    "pyyaml>=6.0",
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "pyarrow>=16",
     "matplotlib==3.11.2",
 ]
 
+[project.scripts]
+senate-train = "senate_train.cli:main"
+
 [dependency-groups]
 dev = ["pytest==9.1.1", "ruff>=0.7"]
+# GPU stack, installed by default on Linux (GPU machines) and skipped on Windows/macOS.
+# Same versions as the HW3 staff run on Great Lakes (CUDA 13 wheels; driver >= 580).
+train = [
+    "torch==2.13.0; sys_platform == 'linux'",
+    "transformers==5.17.0; sys_platform == 'linux'",
+    "accelerate==1.15.0; sys_platform == 'linux'",
+    "safetensors==0.8.0; sys_platform == 'linux'",
+    "peft==0.22.0; sys_platform == 'linux'",
+]
 
 [build-system]
 requires = ["hatchling"]
@@ -26,12 +37,10 @@ build-backend = "hatchling.build"
 packages = ["src/senate_train"]
 
 [tool.uv]
-# Training runs on Great Lakes (Linux + GPU). Recent torch has no Intel-Mac
-# build, so the lock file only targets Linux. On a Mac, use `uvx ruff` for
-# linting and run everything else on Great Lakes.
-environments = ["sys_platform == 'linux'"]
-# Use uv's own Python build (it ships the C headers that Triton needs to compile kernels on
-# Great Lakes GPU nodes; the system Python there does not have them).
+# `uv sync` installs dev + train everywhere (train only where its markers match), so a plain
+# `uv sync` can never remove torch from a GPU machine.
+default-groups = ["dev", "train"]
+# uv's own Python build ships the C headers Triton needs on GPU nodes.
 python-preference = "only-managed"
 
 [tool.ruff]
@@ -40,3 +49,4 @@ line-length = 100
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+markers = ["torch: needs torch, transformers and peft (CPU is enough)"]
