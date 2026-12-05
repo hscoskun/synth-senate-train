@@ -80,7 +80,7 @@ def mcnemar(correct_a: list[bool], correct_b: list[bool]) -> dict:
     n = b + c
     if n == 0:
         return {"a_only": b, "b_only": c, "p_value": 1.0}
-    tail = sum(math.comb(n, i) for i in range(0, min(b, c) + 1))
+    tail = sum(math.comb(n, i) for i in range(min(b, c) + 1))
     p = min(1.0, float(Fraction(2 * tail, 2 ** n)))
     return {"a_only": b, "b_only": c, "p_value": p}
 

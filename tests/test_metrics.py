@@ -1,5 +1,12 @@
-from senate_train.metrics import (accuracy, bootstrap_ci, margin_bucket, mcnemar, metrics,
-                                  prf, reference_baselines)
+from senate_train.metrics import (
+    accuracy,
+    bootstrap_ci,
+    margin_bucket,
+    mcnemar,
+    metrics,
+    prf,
+    reference_baselines,
+)
 
 
 def _p(gold, pred, **meta):
