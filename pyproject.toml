@@ -15,6 +15,11 @@ dependencies = [
     "matplotlib==3.11.2",
 ]
 
+[project.optional-dependencies]
+# Fast batched generation for the baseline / CoT evals (scripts/generate_eval.py).
+# vllm 0.32.0 is the newest release that pins torch==2.13.0 (matches the training stack).
+vllm = ["vllm==0.32.0"]
+
 [dependency-groups]
 dev = ["pytest==9.1.1", "ruff>=0.7"]
 
@@ -29,7 +34,7 @@ packages = ["src/senate_train"]
 # Training runs on Great Lakes (Linux + GPU). Recent torch has no Intel-Mac
 # build, so the lock file only targets Linux. On a Mac, use `uvx ruff` for
 # linting and run everything else on Great Lakes.
-environments = ["sys_platform == 'linux'"]
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64' and python_full_version < '3.15'"]  # Great Lakes (uv-managed 3.12)
 # Use uv's own Python build (it ships the C headers that Triton needs to compile kernels on
 # Great Lakes GPU nodes; the system Python there does not have them).
 python-preference = "only-managed"
