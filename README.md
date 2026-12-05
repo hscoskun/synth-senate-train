@@ -59,15 +59,54 @@ sbatch slurm/eval.sbatch hf:<path> results/P1-<bioguide>
 Logs go to `logs/`. Only one GPU job at a time on the class account; max 4 hours.
 
 Useful options: `--model` (default `meta-llama/Llama-3.1-8B-Instruct`), `--chat-template`
-(on by default in the sbatch files), `--max-prompt-tokens` (default 8192; long prompts are cut
+(on by default in the sbatch files), `--max-prompt-tokens` (default 16384; long prompts are cut
 from the left so the vote question stays), `--choices` (default `Yea,Nay`).
+
+## Baselines (untrained model, with and without "thinking")
+
+The full G1 test split is ~123k votes with ~9k-token prompts, too slow to run every condition on.
+The baselines therefore use a fixed, seeded sample of 2,000 test votes, stratified by senator.
+Party-break votes are over-sampled to 20% of the sample, and metrics are weighted back to the
+full split. All conditions use vLLM (`scripts/generate_eval.py`):
+
+| ID | Mode | What it is |
+|---|---|---|
+| B-lp | `--mode logprob` | No thinking: compare log P(Yea) and log P(Nay), the same rule as `evaluate.py` |
+| B-direct | `--mode direct` | No thinking: greedy generation with the dataset prompt, then parse Yea/Nay |
+| B-cot | `--mode cot` | Thinking: the model reasons step by step, then ends with `Final answer: Yea/Nay` |
+
+Llama-3.1-Instruct has no built-in thinking mode, so "thinking" here means chain-of-thought
+prompting.
+
+```bash
+# once, anywhere with the dataset on disk (no GPU; streams the 4 GB test file, ~minutes)
+python scripts/make_eval_sample.py --src ../synth-senate/data/datasets/G1-serra-all \
+    --n 2000 --seed 0 --out data/G1-test-sample-2k
+# copy data/G1-test-sample-2k to Great Lakes, then on a login node, once:
+uv sync --extra vllm
+# one job at a time
+sbatch slurm/gen_eval.sbatch data/G1-test-sample-2k results/baselines/B-lp     --mode logprob
+sbatch slurm/gen_eval.sbatch data/G1-test-sample-2k results/baselines/B-direct --mode direct
+sbatch slurm/gen_eval.sbatch data/G1-test-sample-2k results/baselines/B-cot    --mode cot
+# report (CPU only)
+uv run python scripts/compare_baselines.py --sample data/G1-test-sample-2k \
+    --runs B-lp=results/baselines/B-lp B-direct=results/baselines/B-direct B-cot=results/baselines/B-cot \
+    --out results/baselines        # -> results/baselines/report.md, report.json
+```
+
+Before the full runs, do a short test with `--limit 20 --time=00:30:00` per mode. Check that the
+B-cot outputs end with a parseable `Final answer:` line (`unparsed_rate` in `metrics.json`).
+To check that B-lp matches the HF scorer, run `scripts/evaluate.py --limit 30` on the same
+folder and compare `pred` in the two `predictions.jsonl` files.
 
 ## Layout
 
 ```
 src/senate_train/  common.py (log-probs, masking), sft.py (loss step), utils.py (model loading,
                    LoRA, logging), data.py (dataset loading/formatting), scoring.py (Yea/Nay scoring)
-scripts/           run_sft.py, evaluate.py
-slurm/             setup_greatlakes.sh, train.sbatch, eval.sbatch
+                   metrics.py (accuracy, F1, CIs), parsing.py (vote from generated text)
+scripts/           run_sft.py, evaluate.py, generate_eval.py (vLLM), make_eval_sample.py,
+                   compare_baselines.py
+slurm/             setup_greatlakes.sh, train.sbatch, eval.sbatch, gen_eval.sbatch
 tests/             uv run pytest
 ```
