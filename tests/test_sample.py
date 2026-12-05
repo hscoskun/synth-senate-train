@@ -45,3 +45,21 @@ def test_end_to_end(tmp_path):
     assert {r["meta"]["seen_in_train"] for r in rows if r["meta"]["bioguide_id"] == "S0"} == {True}
     ref = json.loads((out / "full_test_reference.json").read_text())
     assert ref["n"] == 200 and abs(ref["always_Yea"] - 0.9) < 1e-9 and ref["party_line"] == 0.9
+
+
+def test_no_weights_balanced(tmp_path):
+    src = tmp_path / "src"
+    src.mkdir()
+    with open(src / "test.jsonl", "w") as f:
+        for i in range(200):
+            f.write(json.dumps({"id": i, "messages": [], "label": "Yea",
+                                "meta": {"bioguide_id": "S", "breaks_with_caucus": i % 4 == 0}})
+                    + "\n")
+    out = tmp_path / "out"
+    subprocess.run([sys.executable, str(ROOT / "scripts/make_eval_sample.py"), "--src", str(src),
+                    "--n", "40", "--break-share", "0.5", "--no-weights", "--out", str(out)],
+                   check=True, capture_output=True)
+    with open(out / "test.jsonl") as f:
+        rows = [json.loads(x) for x in f]
+    assert sum(r["meta"]["breaks_with_caucus"] for r in rows) == 20
+    assert all("sample_weight" not in r["meta"] for r in rows)

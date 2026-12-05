@@ -99,6 +99,9 @@ def main():
     p.add_argument("--break-share", type=float, default=0.2)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--out", required=True)
+    p.add_argument("--no-weights", action="store_true",
+                   help="don't write meta.sample_weight: metrics then describe the sample itself "
+                        "(e.g. a balanced 50/50 break sample), not the full split")
     p.add_argument("--no-train-majority", action="store_true",
                    help="skip the pass over train.jsonl (senator-majority baseline)")
     args = p.parse_args()
@@ -150,7 +153,8 @@ def main():
             r = json.loads(line)
             m = r.setdefault("meta", {})
             bio = m.get("bioguide_id")
-            m["sample_weight"] = chosen[i]
+            if not args.no_weights:
+                m["sample_weight"] = chosen[i]
             m["seen_in_train"] = (bio in seen) if seen is not None else None
             m["senator_train_majority"] = majority.get(bio)
             g.write(json.dumps(r) + "\n")
@@ -162,7 +166,7 @@ def main():
         "source_code_commit": (ds_meta.get("code") or {}).get("commit"),
         "dataset_name": ds_meta.get("name"),
         "n_requested": args.n, "n_written": n_out, "seed": args.seed,
-        "break_share": args.break_share, "groups": info,
+        "break_share": args.break_share, "weighted": not args.no_weights, "groups": info,
         "senators_in_sample": len({r["senator"] for r in index if r["line"] in chosen}),
     }
     (out / "sample_meta.json").write_text(json.dumps(sample_meta, indent=2))
