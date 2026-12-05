@@ -64,7 +64,7 @@ from the left so the vote question stays), `--choices` (default `Yea,Nay`).
 
 ## Baselines (untrained model, with and without "thinking")
 
-The full G1 test split is ~123k votes with ~9k-token prompts, too slow to run every condition on.
+The G1-118 test split (118th Congress, 2024 votes) is ~32k votes with ~2.6k-token prompts, too slow for CoT on all of it.
 The baselines therefore use a fixed, seeded sample of 2,000 test votes, stratified by senator.
 Party-break votes are over-sampled to 20% of the sample, and metrics are weighted back to the
 full split. All conditions use vLLM (`scripts/generate_eval.py`):
@@ -80,16 +80,16 @@ prompting.
 
 ```bash
 # once, anywhere with the dataset on disk (no GPU; streams the 4 GB test file, ~minutes)
-python scripts/make_eval_sample.py --src ../synth-senate/data/datasets/G1-serra-all \
-    --n 2000 --seed 0 --out data/G1-test-sample-2k
-# copy data/G1-test-sample-2k to Great Lakes, then on a login node, once:
+python scripts/make_eval_sample.py --src ../synth-senate/data/datasets/G1-118-serra-all \
+    --n 2000 --seed 0 --out data/G1-118-test-sample-2k
+# copy data/G1-118-test-sample-2k to Great Lakes, then on a login node, once:
 uv sync --extra vllm
 # one job at a time
-sbatch slurm/gen_eval.sbatch data/G1-test-sample-2k results/baselines/B-lp     --mode logprob
-sbatch slurm/gen_eval.sbatch data/G1-test-sample-2k results/baselines/B-direct --mode direct
-sbatch slurm/gen_eval.sbatch data/G1-test-sample-2k results/baselines/B-cot    --mode cot
+sbatch slurm/gen_eval.sbatch data/G1-118-test-sample-2k results/baselines/B-lp     --mode logprob
+sbatch slurm/gen_eval.sbatch data/G1-118-test-sample-2k results/baselines/B-direct --mode direct
+sbatch slurm/gen_eval.sbatch data/G1-118-test-sample-2k results/baselines/B-cot    --mode cot
 # report (CPU only)
-uv run python scripts/compare_baselines.py --sample data/G1-test-sample-2k \
+uv run python scripts/compare_baselines.py --sample data/G1-118-test-sample-2k \
     --runs B-lp=results/baselines/B-lp B-direct=results/baselines/B-direct B-cot=results/baselines/B-cot \
     --out results/baselines        # -> results/baselines/report.md, report.json
 ```
