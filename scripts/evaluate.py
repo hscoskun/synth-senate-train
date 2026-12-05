@@ -20,28 +20,10 @@ sys.path.insert(0, str(Path(__file__).parent))
 from _common_args import add_data_args  # noqa: E402
 
 from senate_train.data import format_answer, format_prompt, label_counts, load_split  # noqa: E402
+from senate_train.metrics import metrics  # noqa: E402
 from senate_train.scoring import score_choices  # noqa: E402
 from senate_train.utils import (env_info, load_model_and_tokenizer, write_json,  # noqa: E402
                                 write_jsonl)
-
-
-def metrics(preds, choices, train_majority=None):
-    n = len(preds)
-    out = {"n": n, "accuracy": sum(p["correct"] for p in preds) / max(1, n),
-           "gold_labels": label_counts([{"answer": p["gold"]} for p in preds]),
-           "pred_labels": label_counts([{"answer": p["pred"]} for p in preds]),
-           "per_label_accuracy": {}}
-    for c in choices:
-        rows = [p for p in preds if p["gold"] == c]
-        if rows:
-            out["per_label_accuracy"][c] = sum(p["correct"] for p in rows) / len(rows)
-    out["macro_accuracy"] = (sum(out["per_label_accuracy"].values())
-                             / max(1, len(out["per_label_accuracy"])))
-    for c in choices:  # "always say X" baselines
-        out[f"always_{c}_accuracy"] = sum(p["gold"] == c for p in preds) / max(1, n)
-    if train_majority:
-        out["train_majority_label"] = train_majority
-    return out
 
 
 def main():

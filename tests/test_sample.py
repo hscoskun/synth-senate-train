@@ -1,0 +1,46 @@
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from make_eval_sample import allocate, choose  # noqa: E402
+
+
+def test_allocate_sums_and_caps():
+    a = allocate({"A": 50, "B": 30, "C": 20}, 10)
+    assert a == {"A": 5, "B": 3, "C": 2}
+    assert sum(allocate({"A": 1, "B": 1, "C": 1}, 2).values()) == 2
+    assert allocate({"A": 2}, 10) == {"A": 2}
+
+
+def test_choose_weights_recover_population():
+    index = [{"line": i, "senator": "S%d" % (i % 4), "breaks": i % 10 == 0} for i in range(1000)]
+    chosen, info = choose(index, 100, 0.2, seed=0)
+    assert len(chosen) == 100 and info["breaks"]["sampled"] == 20
+    assert abs(sum(chosen.values()) - 1000) < 1e-6
+    assert chosen == choose(index, 100, 0.2, seed=0)[0]  # reproducible
+
+
+def test_end_to_end(tmp_path):
+    src = tmp_path / "src"
+    src.mkdir()
+    with open(src / "test.jsonl", "w") as f:
+        for i in range(200):
+            brk = i % 10 == 0
+            f.write(json.dumps({"id": i, "messages": [], "label": "Nay" if brk else "Yea",
+                                "meta": {"bioguide_id": "S%d" % (i % 3), "breaks_with_caucus": brk,
+                                         "caucus_majority": "Yea"}}) + "\n")
+    (src / "meta.json").write_text(json.dumps({"per_senator": {"S0": {"train": 5},
+                                                               "S1": {"train": 0}}}))
+    out = tmp_path / "out"
+    subprocess.run([sys.executable, str(ROOT / "scripts/make_eval_sample.py"), "--src", str(src),
+                    "--n", "50", "--out", str(out)], check=True, capture_output=True)
+    rows = [json.loads(x) for x in open(out / "test.jsonl")]
+    assert len(rows) == 50
+    assert sum(r["meta"]["breaks_with_caucus"] for r in rows) == 10
+    assert abs(sum(r["meta"]["sample_weight"] for r in rows) - 200) < 1e-6
+    assert {r["meta"]["seen_in_train"] for r in rows if r["meta"]["bioguide_id"] == "S0"} == {True}
+    ref = json.loads((out / "full_test_reference.json").read_text())
+    assert ref["n"] == 200 and abs(ref["always_Yea"] - 0.9) < 1e-9 and ref["party_line"] == 0.9
