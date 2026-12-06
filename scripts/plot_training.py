@@ -70,11 +70,13 @@ def main():
     if best is not None:
         for ax in (ax1, ax2):
             ax.axvline(best, color=INK_2, linewidth=1, linestyle=":")
-        # bottom of the panel, beside the marker line: clear of the curve
-        ax2.annotate(f"saved best: step {best}", (best, 0), xycoords=("data", "axes fraction"),
-                     xytext=(6, 8), textcoords="offset points", color=INK_2)
-    ax2.annotate(f"before training: {100 * va[0]:.1f}%", (vs[0], 100 * va[0]), xytext=(8, 6),
-                 textcoords="offset points", color=INK_2)
+        # top of the loss panel, beside the marker line (the legend sits at the far right)
+        ax1.annotate(f"saved best: step {best}", (best, 1), xycoords=("data", "axes fraction"),
+                     xytext=(6, -12), textcoords="offset points", color=INK_2)
+    # start label: below the point if the curve rises from it, above if it falls
+    up = len(va) > 1 and va[1] > va[0]
+    ax2.annotate(f"before training: {100 * va[0]:.1f}%", (vs[0], 100 * va[0]),
+                 xytext=(8, -14 if up else 6), textcoords="offset points", color=INK_2)
     lo, hi = min(va), max(va)
     ax2.set_ylim(100 * lo - 2, 100 * hi + 2)
 
@@ -84,7 +86,7 @@ def main():
     title = args.title or f"Training curves: {run.parent.name}/{run.name}"
     sub = ""
     if cfg:
-        sub = (f"LoRA r={cfg.get('lora_r')}, lr {cfg.get('lr')}, {cfg.get('epochs')} epochs, "
+        sub = (f"LoRA r={cfg.get('lora_r')}, lr {cfg.get('lr')}, {cfg.get('epochs')} epoch{'' if cfg.get('epochs') == 1 else 's'}, "
                f"batch {cfg.get('batch_size')}; val = {cfg.get('max_val')} examples")
     fig.suptitle(title, x=0.125, ha="left", fontsize=12, fontweight="bold", y=0.98)
     if sub:
