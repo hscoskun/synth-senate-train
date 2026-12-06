@@ -70,12 +70,16 @@ def train_majorities(train_path: Path) -> dict:
     return {b: c.most_common(1)[0][0] for b, c in counts.items()}
 
 
-def choose(index: list[dict], n: int, break_share: float, seed: int):
-    """index: [{line, senator, breaks}] for every row. Returns (chosen line numbers -> weight, info)."""
+def choose(index: list[dict], n: int, break_share: float | None, seed: int):
+    """index: [{line, senator, breaks}] for every row. Returns (chosen line numbers -> weight, info).
+
+    break_share=None keeps the split's own (natural) share of party breaks."""
     groups = {True: defaultdict(list), False: defaultdict(list)}
     for r in index:
         groups[bool(r["breaks"])][r["senator"]].append(r["line"])
     n_pop = {g: sum(len(v) for v in groups[g].values()) for g in groups}
+    if break_share is None:
+        break_share = n_pop[True] / max(1, n_pop[True] + n_pop[False])
     n_break = min(round(n * break_share), n_pop[True])
     n_target = {True: n_break, False: min(n - n_break, n_pop[False])}
     rng = random.Random(seed)
@@ -98,7 +102,9 @@ def main():
     p.add_argument("--src", required=True, help="make-dataset folder with test.jsonl")
     p.add_argument("--split", default="test")
     p.add_argument("--n", type=int, default=2000)
-    p.add_argument("--break-share", type=float, default=0.2)
+    p.add_argument("--break-share", default="0.2",
+                   help="share of party-break votes in the sample, or 'natural' for the "
+                        "split's own share")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--out", required=True)
     p.add_argument("--no-weights", action="store_true",
@@ -144,7 +150,8 @@ def main():
                                        "senator_train_majority": majority.get(bio)}})
     print(f"indexed {len(index)} rows ({time.time() - t:.0f}s)", flush=True)
 
-    chosen, info = choose(index, args.n, args.break_share, args.seed)
+    share = None if args.break_share == "natural" else float(args.break_share)
+    chosen, info = choose(index, args.n, share, args.seed)
 
     # Pass 2: write the chosen rows with extra meta fields.
     n_out = 0
@@ -168,7 +175,7 @@ def main():
         "source_code_commit": (ds_meta.get("code") or {}).get("commit"),
         "dataset_name": ds_meta.get("name"),
         "n_requested": args.n, "n_written": n_out, "seed": args.seed,
-        "break_share": args.break_share, "weighted": not args.no_weights, "groups": info,
+        "break_share": share if share is not None else "natural", "weighted": not args.no_weights, "groups": info,
         "senators_in_sample": len({r["senator"] for r in index if r["line"] in chosen}),
     }
     suffix = "" if args.split == "test" else f"_{args.split}"

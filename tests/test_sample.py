@@ -86,3 +86,10 @@ def test_split_names_files(tmp_path):
     with open(out / "train.jsonl") as f:
         rows = [json.loads(x) for x in f]
     assert len(rows) == 10 and all(r["id"].startswith("train-") for r in rows)
+
+
+def test_choose_natural_share():
+    index = [{"line": i, "senator": f"S{i % 4}", "breaks": i % 10 == 0} for i in range(1000)]
+    chosen, info = choose(index, 200, None, seed=0)
+    assert len(chosen) == 200 and info["breaks"]["sampled"] == 20  # 10% like the population
+    assert info["breaks"]["weight"] == info["no_breaks"]["weight"]  # a plain random sample
