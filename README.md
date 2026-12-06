@@ -56,6 +56,10 @@ sbatch slurm/eval.sbatch hf:<path> results/S1-<bioguide>/eval --adapter results/
 sbatch slurm/eval.sbatch hf:<path> results/P1-<bioguide>
 ```
 
+Training writes the last model to `<out>/final` and the model from the eval step with the best
+val accuracy (ties broken by lower val loss) to `<out>/best`; the chosen step is in
+`<out>/best/best.json` and the log. Pass either one to `--adapter`.
+
 Logs go to `logs/`. Only one GPU job at a time on the class account; max 4 hours.
 
 Useful options: `--model` (default `meta-llama/Llama-3.1-8B-Instruct`), `--chat-template`

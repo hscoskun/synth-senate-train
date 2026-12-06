@@ -107,6 +107,7 @@ def main():
     log.log(step=0, **evaluate(model, tok, val, args, choices))
 
     step = 0
+    best = None  # ((val_acc, -val_loss), step) of the best training eval so far
     model.train()
     for epoch in range(args.epochs):
         random.shuffle(train)
@@ -133,10 +134,23 @@ def main():
                    "lr": opt.param_groups[0]["lr"]}
             if step % args.eval_every == 0 or step == total:
                 rec.update(evaluate(model, tok, val, args, choices))
+                key = (rec["val_acc"], -rec["val_loss"])
+                if best is None or key > best[0]:
+                    best = (key, step)
+                    save_model(model, tok, out / "best")
+                    write_json(out / "best" / "best.json", {"step": step, "epoch": epoch,
+                               "val_acc": rec["val_acc"], "val_loss": rec["val_loss"]})
+                    rec["saved_best"] = True
+                    print(f"step {step}: new best val_acc={rec['val_acc']:.4f} "
+                          f"val_loss={rec['val_loss']:.4f}, saved to {out / 'best'}")
             log.log(**rec)
 
     save_model(model, tok, out / "final")
     print("saved to", out / "final")
+    if best is not None:
+        (acc, neg_loss), best_step = best
+        print(f"best: step {best_step} (val_acc={acc:.4f}, val_loss={-neg_loss:.4f}) in {out / 'best'}")
+        log.log(best_step=best_step, best_val_acc=acc, best_val_loss=-neg_loss)
 
 
 if __name__ == "__main__":
