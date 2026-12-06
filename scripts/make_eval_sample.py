@@ -14,10 +14,12 @@ Design:
   * meta.seen_in_train (senator has train examples) and meta.senator_train_majority (their most
     common train vote) are added for breakdowns / reference baselines.
 
-Writes to --out:
-  test.jsonl                  the sampled rows (same format as the source)
-  sample_meta.json            sizes, seed, per-group weights, source info
-  full_test_reference.json    no-model baselines (always-Yea, party line, ...) on the FULL split
+Writes to --out (file names follow --split, so train/val/test samples can share one folder):
+  <split>.jsonl                   the sampled rows (same format as the source)
+  sample_meta.json                sizes, seed, per-group weights, source info
+                                  (sample_meta_<split>.json for splits other than test)
+  full_test_reference.json        no-model baselines (always-Yea, party line, ...) on the FULL split
+                                  (full_<split>_reference.json for splits other than test)
 
 Example:
   python scripts/make_eval_sample.py --src ../synth-senate/data/datasets/G1-serra-all \
@@ -146,7 +148,7 @@ def main():
 
     # Pass 2: write the chosen rows with extra meta fields.
     n_out = 0
-    with open(split_path) as f, open(out / "test.jsonl", "w") as g:
+    with open(split_path) as f, open(out / f"{args.split}.jsonl", "w") as g:
         for i, line in enumerate(f):
             if i not in chosen:
                 continue
@@ -169,10 +171,13 @@ def main():
         "break_share": args.break_share, "weighted": not args.no_weights, "groups": info,
         "senators_in_sample": len({r["senator"] for r in index if r["line"] in chosen}),
     }
-    (out / "sample_meta.json").write_text(json.dumps(sample_meta, indent=2))
+    suffix = "" if args.split == "test" else f"_{args.split}"
+    (out / f"sample_meta{suffix}.json").write_text(json.dumps(sample_meta, indent=2))
     ref = reference_baselines(full_rows)
     ref["n"] = len(full_rows)
-    (out / "full_test_reference.json").write_text(json.dumps(ref, indent=2))
+    ref_name = ("full_test_reference.json" if args.split == "test"
+                else f"full_{args.split}_reference.json")
+    (out / ref_name).write_text(json.dumps(ref, indent=2))
     print(json.dumps({"sample": info, "full_reference": ref}, indent=2))
 
 

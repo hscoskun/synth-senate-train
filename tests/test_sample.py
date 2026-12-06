@@ -63,3 +63,26 @@ def test_no_weights_balanced(tmp_path):
         rows = [json.loads(x) for x in f]
     assert sum(r["meta"]["breaks_with_caucus"] for r in rows) == 20
     assert all("sample_weight" not in r["meta"] for r in rows)
+
+
+def test_split_names_files(tmp_path):
+    src = tmp_path / "src"
+    src.mkdir()
+    for split in ("train", "test"):
+        with open(src / f"{split}.jsonl", "w") as f:
+            for i in range(40):
+                f.write(json.dumps({"id": f"{split}-{i}", "messages": [], "label": "Yea",
+                                    "meta": {"bioguide_id": "S",
+                                             "breaks_with_caucus": i % 4 == 0}}) + "\n")
+    out = tmp_path / "out"
+    for split in ("train", "test"):
+        subprocess.run([sys.executable, str(ROOT / "scripts/make_eval_sample.py"), "--src",
+                        str(src), "--split", split, "--n", "10", "--break-share", "0.5",
+                        "--no-weights", "--no-train-majority", "--out", str(out)],
+                       check=True, capture_output=True)
+    names = sorted(p.name for p in out.iterdir())
+    assert names == ["full_test_reference.json", "full_train_reference.json",
+                     "sample_meta.json", "sample_meta_train.json", "test.jsonl", "train.jsonl"]
+    with open(out / "train.jsonl") as f:
+        rows = [json.loads(x) for x in f]
+    assert len(rows) == 10 and all(r["id"].startswith("train-") for r in rows)
