@@ -1,0 +1,20 @@
+# Vote-type groups: Senate roll-call `question` -> group.
+# Matching is on the exact `question` string in predictions.parquet.
+# Every question not listed here goes to the `other` group.
+
+order: [Nominations, Amendments, Passage, Cloture, Other procedural]
+other: Other procedural
+
+groups:
+  Nominations:
+    - On the Nomination
+  Amendments:
+    - On the Amendment
+  Passage:
+    - On Passage of the Bill
+    - On the Joint Resolution
+    - On the Concurrent Resolution
+    - On the Resolution
+  Cloture:
+    - On the Cloture Motion
+    - On Cloture on the Motion to Proceed

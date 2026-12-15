@@ -1,0 +1,31 @@
+senator,group,n,copy_acc,b2_acc,zeroshot_acc,lora_acc
+King,Nominations,331,0.9486,0.8701,0.861,0.9517
+King,Amendments,119,0.7059,0.958,0.6975,0.8655
+King,Passage,83,0.759,0.9157,0.5904,0.759
+King,Cloture,405,0.5383,0.8617,0.558,0.5951
+King,Other procedural,313,0.639,0.9681,0.6645,0.7348
+Shaheen,Nominations,321,0.9315,0.8318,0.81,0.9688
+Shaheen,Amendments,119,0.7311,0.9496,0.7059,0.8655
+Shaheen,Passage,81,0.7654,0.9383,0.5679,0.8642
+Shaheen,Cloture,386,0.5725,0.8523,0.5285,0.7409
+Shaheen,Other procedural,311,0.6399,0.9839,0.6527,0.8424
+Cotton,Nominations,325,0.9754,0.9877,0.9046,0.9785
+Cotton,Amendments,119,0.8067,0.9748,0.2437,0.8235
+Cotton,Passage,79,0.7215,0.9873,0.8228,0.8101
+Cotton,Cloture,411,0.8005,0.9878,0.7932,0.9343
+Cotton,Other procedural,307,0.6156,0.987,0.5114,0.8046
+Collins,Nominations,337,1.0,0.822,0.9822,0.997
+Collins,Amendments,119,0.6134,0.6639,0.4622,0.6723
+Collins,Passage,83,0.7952,0.8193,0.8795,0.9036
+Collins,Cloture,424,0.8939,0.8396,0.9033,0.9245
+Collins,Other procedural,314,0.6115,0.6975,0.6752,0.7484
+Warner,Nominations,323,0.9443,0.904,0.7307,0.9721
+Warner,Amendments,112,0.7321,0.9464,0.7143,0.8661
+Warner,Passage,82,0.7805,0.8902,0.4878,0.9634
+Warner,Cloture,405,0.4963,0.9086,0.4494,0.8123
+Warner,Other procedural,294,0.6293,0.9626,0.6327,0.8231
+Barrasso,Nominations,320,0.9875,0.9938,0.9594,0.9688
+Barrasso,Amendments,117,0.7179,0.9231,0.359,0.8718
+Barrasso,Passage,80,0.725,0.9875,0.8,0.9625
+Barrasso,Cloture,409,0.8068,0.9902,0.8044,0.9315
+Barrasso,Other procedural,300,0.6233,0.9833,0.4967,0.87

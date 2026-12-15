@@ -1,0 +1,19 @@
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{lcccccc}
+\toprule
+Vote type & King & Shaheen & Cotton & Collins & Warner & Barrasso \\
+\midrule
+Nominations & \textbf{0.95} / 0.87 & \textbf{0.97} / 0.83 & 0.98 / 0.99 & \textbf{1.00} / 0.82 & \textbf{0.97} / 0.90 & 0.97 / 0.99 \\
+Amendments & 0.87 / 0.96 & 0.87 / 0.95 & 0.82 / 0.97 & \textbf{0.67} / 0.66 & 0.87 / 0.95 & 0.87 / 0.92 \\
+Passage & 0.76 / 0.92 & 0.86 / 0.94 & 0.81 / 0.99 & \textbf{0.90} / 0.82 & \textbf{0.96} / 0.89 & 0.96 / 0.99 \\
+Cloture & 0.60 / 0.86 & 0.74 / 0.85 & 0.93 / 0.99 & \textbf{0.92} / 0.84 & 0.81 / 0.91 & 0.93 / 0.99 \\
+Other procedural & 0.73 / 0.97 & 0.84 / 0.98 & 0.80 / 0.99 & \textbf{0.75} / 0.70 & 0.82 / 0.96 & 0.87 / 0.98 \\
+\midrule
+$n$ & 1251 & 1218 & 1241 & 1277 & 1216 & 1226 \\
+\bottomrule
+\end{tabular}
+\caption{Test accuracy by vote type: LoRA fine-tuning vs. party-line baseline (B2). Bold marks groups where LoRA beats B2.}
+\label{tab:votetype}
+\end{table*}

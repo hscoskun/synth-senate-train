@@ -1,0 +1,36 @@
+senator,group,n,share_with_earlier
+King,Nominations,331.0,0.8912
+King,Amendments,119.0,0.9832
+King,Passage,83.0,0.7108
+King,Cloture,405.0,0.1926
+King,Other procedural,313.0,0.5719
+Shaheen,Nominations,321.0,0.8754
+Shaheen,Amendments,119.0,0.9832
+Shaheen,Passage,81.0,0.716
+Shaheen,Cloture,386.0,0.1865
+Shaheen,Other procedural,311.0,0.5723
+Cotton,Nominations,325.0,0.9077
+Cotton,Amendments,119.0,0.9832
+Cotton,Passage,79.0,0.7089
+Cotton,Cloture,411.0,0.1873
+Cotton,Other procedural,307.0,0.5668
+Collins,Nominations,337.0,0.9258
+Collins,Amendments,119.0,0.9832
+Collins,Passage,83.0,0.7108
+Collins,Cloture,424.0,0.1863
+Collins,Other procedural,314.0,0.5732
+Warner,Nominations,323.0,0.9009
+Warner,Amendments,112.0,0.9821
+Warner,Passage,82.0,0.6951
+Warner,Cloture,405.0,0.1877
+Warner,Other procedural,294.0,0.5612
+Barrasso,Nominations,320.0,0.9156
+Barrasso,Amendments,117.0,0.9915
+Barrasso,Passage,80.0,0.7
+Barrasso,Cloture,409.0,0.1907
+Barrasso,Other procedural,300.0,0.5633
+mean over senators,Nominations,,0.9028
+mean over senators,Amendments,,0.9844
+mean over senators,Passage,,0.707
+mean over senators,Cloture,,0.1885
+mean over senators,Other procedural,,0.5681

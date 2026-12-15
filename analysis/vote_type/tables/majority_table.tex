@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{3}{c}{118th Congress} & \multicolumn{3}{c}{119th Congress} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+Senator & ZS & LoRA & B2 & ZS & LoRA & B2 \\
+\midrule
+King & 1.00 & 1.00 & 1.00 & 0.38 & 0.43 & 0.81 \\
+Shaheen & 1.00 & 0.99 & 1.00 & 0.34 & 0.64 & 0.79 \\
+Cotton & 0.28 & 0.83 & 0.95 & 0.98 & 0.97 & 1.00 \\
+Collins & 0.79 & 0.82 & 0.50 & 0.95 & 0.96 & 0.97 \\
+Warner & 0.98 & 0.97 & 0.98 & 0.25 & 0.75 & 0.88 \\
+Barrasso & 0.30 & 0.81 & 0.96 & 0.97 & 0.97 & 1.00 \\
+\bottomrule
+\end{tabular}
+\caption{Cloture-vote test accuracy by Congress: base-model zero-shot (ZS), LoRA fine-tuning and party-line baseline (B2). Cloture votes per senator: $n$ = 103--117 (118th), 276--307 (119th).}
+\label{tab:majority}
+\end{table}
