@@ -1,0 +1,156 @@
+{
+  "n": 350,
+  "weighted": false,
+  "accuracy": 0.8485714285714285,
+  "unweighted_accuracy": 0.8485714285714285,
+  "gold_labels": {
+    "Yea": 218,
+    "Nay": 132
+  },
+  "pred_labels": {
+    "Yea": 207,
+    "Nay": 143
+  },
+  "per_label_accuracy": {
+    "Yea": 0.8532110091743119,
+    "Nay": 0.8409090909090909
+  },
+  "macro_accuracy": 0.8470600500417014,
+  "macro_f1": 0.8412834224598931,
+  "per_label": {
+    "Yea": {
+      "precision": 0.8985507246376812,
+      "recall": 0.8532110091743119,
+      "f1": 0.8752941176470589,
+      "support": 218.0
+    },
+    "Nay": {
+      "precision": 0.7762237762237763,
+      "recall": 0.8409090909090909,
+      "f1": 0.8072727272727274,
+      "support": 132.0
+    }
+  },
+  "unparsed_rate": 0.0,
+  "always_Yea_accuracy": 0.6228571428571429,
+  "always_Nay_accuracy": 0.37714285714285717,
+  "accuracy_on_breaks": 0.7692307692307693,
+  "accuracy_on_non_breaks": 0.8575851393188855,
+  "n_breaks": 26,
+  "reference": {
+    "always_Yea": 0.6228571428571429,
+    "always_Nay": 0.37714285714285717,
+    "party_line": 0.9255014326647565,
+    "party_line_coverage": 0.9971428571428571,
+    "party_line_on_breaks": 0.0,
+    "senator_train_majority": 0.7283236994219653,
+    "senator_train_majority_coverage": 0.9885714285714285,
+    "senator_train_majority_on_breaks": 0.6538461538461539
+  },
+  "breakdowns": {
+    "margin": {
+      "close (<=10)": {
+        "n": 147,
+        "accuracy": 0.8707482993197279
+      },
+      "lopsided (>40)": {
+        "n": 101,
+        "accuracy": 0.7524752475247525
+      },
+      "mid (11-40)": {
+        "n": 102,
+        "accuracy": 0.9117647058823529
+      }
+    },
+    "party": {
+      "D": {
+        "n": 169,
+        "accuracy": 0.9112426035502958
+      },
+      "I": {
+        "n": 13,
+        "accuracy": 0.7692307692307693
+      },
+      "R": {
+        "n": 168,
+        "accuracy": 0.7916666666666666
+      }
+    },
+    "seen_in_train": {
+      "False": {
+        "n": 4,
+        "accuracy": 0.75
+      },
+      "True": {
+        "n": 346,
+        "accuracy": 0.8497109826589595
+      }
+    },
+    "gold": {
+      "Nay": {
+        "n": 132,
+        "accuracy": 0.8409090909090909
+      },
+      "Yea": {
+        "n": 218,
+        "accuracy": 0.8532110091743119
+      }
+    }
+  },
+  "ci95": {
+    "accuracy": [
+      0.8057142857142857,
+      0.8857142857142857
+    ],
+    "macro_f1": [
+      0.7988345668532422,
+      0.8787290807664322
+    ],
+    "macro_accuracy": [
+      0.8043820071096528,
+      0.8864861890612964
+    ],
+    "Nay_f1": [
+      0.7526881720430109,
+      0.8552188552188551
+    ],
+    "accuracy_on_breaks": [
+      0.6153846153846154,
+      0.9230769230769231
+    ]
+  },
+  "rows_scored_exactly": 350,
+  "n_prompts_truncated": 0,
+  "prompt_tokens": {
+    "median": 2559,
+    "max": 3088,
+    "mean": 2568.28
+  },
+  "seconds": 301.1319434642792,
+  "args": {
+    "data": "data/G1-118-8010",
+    "prompt_field": "messages",
+    "answer_field": "label",
+    "chat_template": true,
+    "system": null,
+    "max_prompt_tokens": 16384,
+    "choices": "Yea,Nay",
+    "mode": "logprob",
+    "model": "meta-llama/Llama-3.1-8B-Instruct",
+    "adapter": "results/G1-118-8010/sft/best",
+    "split": "test",
+    "out": "results/G1-118-8010/T-lp",
+    "max_new_tokens": 1,
+    "offset": 0,
+    "limit": null,
+    "gpu_memory_utilization": 0.9,
+    "seed": 0
+  },
+  "env": {
+    "python": "3.12.16",
+    "torch": "2.13.0+cu130",
+    "cuda": true,
+    "slurm_job": "390193",
+    "gpu": "NVIDIA A40"
+  }
+}

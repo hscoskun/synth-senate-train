@@ -1,0 +1,138 @@
+{
+  "n": 1216,
+  "weighted": false,
+  "accuracy": 0.8075657894736842,
+  "unweighted_accuracy": 0.8075657894736842,
+  "gold_labels": {
+    "Nay": 612,
+    "Yea": 604
+  },
+  "pred_labels": {
+    "Yea": 731,
+    "Nay": 484,
+    "None": 1
+  },
+  "per_label_accuracy": {
+    "Yea": 0.9122516556291391,
+    "Nay": 0.704248366013072
+  },
+  "macro_accuracy": 0.8082500108211055,
+  "macro_f1": 0.8059822575794855,
+  "per_label": {
+    "Yea": {
+      "precision": 0.7537619699042407,
+      "recall": 0.9122516556291391,
+      "f1": 0.8254681647940074,
+      "support": 604.0
+    },
+    "Nay": {
+      "precision": 0.890495867768595,
+      "recall": 0.704248366013072,
+      "f1": 0.7864963503649636,
+      "support": 612.0
+    }
+  },
+  "unparsed_rate": 0.0008223684210526315,
+  "always_Yea_accuracy": 0.4967105263157895,
+  "always_Nay_accuracy": 0.5032894736842105,
+  "accuracy_on_breaks": 0.7021276595744681,
+  "accuracy_on_non_breaks": 0.8163992869875223,
+  "n_breaks": 94,
+  "reference": {
+    "always_Yea": 0.4967105263157895,
+    "always_Nay": 0.5032894736842105,
+    "party_line": 0.9226973684210527,
+    "party_line_coverage": 1.0,
+    "party_line_on_breaks": 0.0
+  },
+  "breakdowns": {
+    "margin": {
+      "close (<=10)": {
+        "n": 812,
+        "accuracy": 0.8029556650246306
+      },
+      "lopsided (>40)": {
+        "n": 175,
+        "accuracy": 0.8228571428571428
+      },
+      "mid (11-40)": {
+        "n": 229,
+        "accuracy": 0.8122270742358079
+      }
+    },
+    "party": {
+      "D": {
+        "n": 1216,
+        "accuracy": 0.8075657894736842
+      }
+    },
+    "seen_in_train": {},
+    "gold": {
+      "Nay": {
+        "n": 612,
+        "accuracy": 0.704248366013072
+      },
+      "Yea": {
+        "n": 604,
+        "accuracy": 0.9122516556291391
+      }
+    }
+  },
+  "ci95": {
+    "accuracy": [
+      0.7853618421052632,
+      0.8273026315789473
+    ],
+    "macro_f1": [
+      0.7841642208676258,
+      0.8263084005354404
+    ],
+    "macro_accuracy": [
+      0.7874626300339542,
+      0.8283571590896793
+    ],
+    "Nay_f1": [
+      0.7590027700831025,
+      0.8110161443494777
+    ],
+    "accuracy_on_breaks": [
+      0.6063829787234043,
+      0.7872340425531915
+    ]
+  },
+  "mean_gen_tokens": 417.3470394736842,
+  "hit_max_new_tokens": 2,
+  "n_prompts_truncated": 0,
+  "prompt_tokens": {
+    "median": 2624,
+    "max": 5975,
+    "mean": 2737.2023026315787
+  },
+  "seconds": 778.6736650466919,
+  "args": {
+    "data": "data/S1-118-nikolai-W000805",
+    "prompt_field": "messages",
+    "answer_field": "label",
+    "chat_template": true,
+    "system": null,
+    "max_prompt_tokens": 16384,
+    "choices": "Yea,Nay",
+    "mode": "cot",
+    "model": "meta-llama/Llama-3.1-8B-Instruct",
+    "adapter": null,
+    "split": "test",
+    "out": "results/S1-W000805/B-cot",
+    "max_new_tokens": 1024,
+    "offset": 0,
+    "limit": null,
+    "gpu_memory_utilization": 0.9,
+    "seed": 0
+  },
+  "env": {
+    "python": "3.12.16",
+    "torch": "2.13.0+cu130",
+    "cuda": true,
+    "slurm_job": "368734",
+    "gpu": "NVIDIA A40"
+  }
+}

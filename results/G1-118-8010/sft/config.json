@@ -1,0 +1,31 @@
+{
+  "data": "data/G1-118-8010",
+  "prompt_field": "messages",
+  "answer_field": "label",
+  "chat_template": true,
+  "system": null,
+  "max_prompt_tokens": 16384,
+  "choices": "Yea,Nay",
+  "model": "meta-llama/Llama-3.1-8B-Instruct",
+  "out": "results/G1-118-8010/sft",
+  "lora": true,
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "epochs": 1,
+  "lr": 0.0001,
+  "batch_size": 32,
+  "micro_batch_size": 2,
+  "warmup": 0.05,
+  "eval_every": 20,
+  "max_val": 200,
+  "max_train": null,
+  "no_grad_checkpointing": false,
+  "seed": 0,
+  "env": {
+    "python": "3.12.16",
+    "torch": "2.13.0+cu130",
+    "cuda": true,
+    "slurm_job": "390191",
+    "gpu": "NVIDIA A40"
+  }
+}

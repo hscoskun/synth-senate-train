@@ -1,0 +1,308 @@
+{
+  "model": "meta-llama/Llama-3.1-8B-Instruct",
+  "sample": {
+    "source": "../synth-senate/data/datasets/G1-118-serra-all",
+    "split": "test",
+    "source_bytes": 379734909,
+    "source_code_commit": "dfc682d3ac750765c207e9f64dc95e911854cde9",
+    "dataset_name": "G1-118-serra-all",
+    "n_requested": 2000,
+    "n_written": 2000,
+    "seed": 0,
+    "break_share": 0.2,
+    "groups": {
+      "breaks": {
+        "population": 2375,
+        "sampled": 400,
+        "weight": 5.9375
+      },
+      "no_breaks": {
+        "population": 29654,
+        "sampled": 1600,
+        "weight": 18.53375
+      }
+    },
+    "senators_in_sample": 103
+  },
+  "full_split_reference": {
+    "always_Yea": 0.5948671516438228,
+    "always_Nay": 0.4051328483561772,
+    "party_line": 0.925790526184227,
+    "party_line_coverage": 0.9992194573667613,
+    "party_line_on_breaks": 0.0,
+    "senator_train_majority": 0.7552447552447552,
+    "senator_train_majority_coverage": 0.9866995535296138,
+    "senator_train_majority_on_breaks": 0.5864693446088795,
+    "n": 32029
+  },
+  "n_compared": 2000,
+  "runs": {
+    "B-lp": {
+      "n": 2000,
+      "weighted": true,
+      "accuracy": 0.8579001061537981,
+      "unweighted_accuracy": 0.831,
+      "gold_labels": {
+        "Yea": 1199,
+        "Nay": 801
+      },
+      "pred_labels": {
+        "Yea": 1169,
+        "Nay": 831
+      },
+      "per_label_accuracy": {
+        "Yea": 0.8744613647652268,
+        "Nay": 0.8319922642330465
+      },
+      "macro_accuracy": 0.8532268144991366,
+      "macro_f1": 0.8514087216000302,
+      "per_label": {
+        "Yea": {
+          "precision": 0.8906188162131471,
+          "recall": 0.8744613647652268,
+          "f1": 0.8824661382574116,
+          "support": 19538.965
+        },
+        "Nay": {
+          "precision": 0.8090316035862021,
+          "recall": 0.8319922642330465,
+          "f1": 0.8203513049426489,
+          "support": 12490.035000000002
+        }
+      },
+      "unparsed_rate": 0.0,
+      "always_Yea_accuracy": 0.6100398076742951,
+      "always_Nay_accuracy": 0.38996019232570484,
+      "accuracy_on_breaks": 0.66,
+      "accuracy_on_non_breaks": 0.874296435272045,
+      "n_breaks": 400,
+      "reference": {
+        "always_Yea": 0.6100398076742951,
+        "always_Nay": 0.38996019232570484,
+        "party_line": 0.9258055168128018,
+        "party_line_coverage": 0.9995,
+        "party_line_on_breaks": 0.0,
+        "senator_train_majority": 0.7771397953486489,
+        "senator_train_majority_coverage": 0.988,
+        "senator_train_majority_on_breaks": 0.6015037593984962
+      },
+      "breakdowns": {
+        "margin": {
+          "close (<=10)": {
+            "n": 870,
+            "accuracy": 0.8860769589170073
+          },
+          "lopsided (>40)": {
+            "n": 533,
+            "accuracy": 0.7955244526204184
+          },
+          "mid (11-40)": {
+            "n": 597,
+            "accuracy": 0.8631003566734435
+          }
+        },
+        "party": {
+          "D": {
+            "n": 886,
+            "accuracy": 0.9088805356288245
+          },
+          "I": {
+            "n": 64,
+            "accuracy": 0.8487194404901899
+          },
+          "R": {
+            "n": 1050,
+            "accuracy": 0.8066583535188073
+          }
+        },
+        "seen_in_train": {
+          "False": {
+            "n": 24,
+            "accuracy": 0.9005006203527769
+          },
+          "True": {
+            "n": 1976,
+            "accuracy": 0.8573173719526618
+          }
+        },
+        "gold": {
+          "Nay": {
+            "n": 801,
+            "accuracy": 0.8319922642330465
+          },
+          "Yea": {
+            "n": 1199,
+            "accuracy": 0.8744613647652268
+          }
+        }
+      },
+      "ci95": {
+        "accuracy": [
+          0.8418320610567102,
+          0.8741429729786244
+        ],
+        "macro_f1": [
+          0.8347315683579042,
+          0.8685228909256256
+        ],
+        "macro_accuracy": [
+          0.836096911538587,
+          0.870194735747222
+        ],
+        "Nay_f1": [
+          0.798605153883474,
+          0.840956098432423
+        ],
+        "accuracy_on_breaks": [
+          0.6125,
+          0.7025
+        ]
+      },
+      "rows_scored_exactly": 2000,
+      "seconds": 1562.5586545467377,
+      "n_prompts_truncated": 0,
+      "prompt_tokens": {
+        "median": 2572,
+        "max": 3124,
+        "mean": 2566.491
+      }
+    },
+    "T-lp": {
+      "n": 2000,
+      "weighted": true,
+      "accuracy": 0.8464448234412563,
+      "unweighted_accuracy": 0.8245,
+      "gold_labels": {
+        "Yea": 1199,
+        "Nay": 801
+      },
+      "pred_labels": {
+        "Yea": 1276,
+        "Nay": 724
+      },
+      "per_label_accuracy": {
+        "Yea": 0.9016371900968143,
+        "Nay": 0.760103854793041
+      },
+      "macro_accuracy": 0.8308705224449277,
+      "macro_f1": 0.8358882879870408,
+      "per_label": {
+        "Yea": {
+          "precision": 0.8546423301140431,
+          "recall": 0.9016371900968143,
+          "f1": 0.877511011424087,
+          "support": 19538.965
+        },
+        "Nay": {
+          "precision": 0.831642468304151,
+          "recall": 0.760103854793041,
+          "f1": 0.7942655645499945,
+          "support": 12490.035000000002
+        }
+      },
+      "unparsed_rate": 0.0,
+      "always_Yea_accuracy": 0.6100398076742951,
+      "always_Nay_accuracy": 0.38996019232570484,
+      "accuracy_on_breaks": 0.685,
+      "accuracy_on_non_breaks": 0.8599124452782989,
+      "n_breaks": 400,
+      "reference": {
+        "always_Yea": 0.6100398076742951,
+        "always_Nay": 0.38996019232570484,
+        "party_line": 0.9258055168128018,
+        "party_line_coverage": 0.9995,
+        "party_line_on_breaks": 0.0,
+        "senator_train_majority": 0.7771397953486489,
+        "senator_train_majority_coverage": 0.988,
+        "senator_train_majority_on_breaks": 0.6015037593984962
+      },
+      "breakdowns": {
+        "margin": {
+          "close (<=10)": {
+            "n": 870,
+            "accuracy": 0.8648484592847505
+          },
+          "lopsided (>40)": {
+            "n": 533,
+            "accuracy": 0.8149058907143865
+          },
+          "mid (11-40)": {
+            "n": 597,
+            "accuracy": 0.8417964400566489
+          }
+        },
+        "party": {
+          "D": {
+            "n": 886,
+            "accuracy": 0.9025757619836655
+          },
+          "I": {
+            "n": 64,
+            "accuracy": 0.9338936683790308
+          },
+          "R": {
+            "n": 1050,
+            "accuracy": 0.7836204978102805
+          }
+        },
+        "seen_in_train": {
+          "False": {
+            "n": 24,
+            "accuracy": 0.9005006203527769
+          },
+          "True": {
+            "n": 1976,
+            "accuracy": 0.8457053919526389
+          }
+        },
+        "gold": {
+          "Nay": {
+            "n": 801,
+            "accuracy": 0.760103854793041
+          },
+          "Yea": {
+            "n": 1199,
+            "accuracy": 0.9016371900968143
+          }
+        }
+      },
+      "ci95": {
+        "accuracy": [
+          0.8296620852781907,
+          0.8631283359207395
+        ],
+        "macro_f1": [
+          0.817784668329616,
+          0.853654593672205
+        ],
+        "macro_accuracy": [
+          0.8126387714017256,
+          0.8498439954873281
+        ],
+        "Nay_f1": [
+          0.7708748141268054,
+          0.8190448882129288
+        ],
+        "accuracy_on_breaks": [
+          0.64,
+          0.7325
+        ]
+      },
+      "rows_scored_exactly": 2000,
+      "seconds": 1733.139865398407,
+      "n_prompts_truncated": 0,
+      "prompt_tokens": {
+        "median": 2572,
+        "max": 3124,
+        "mean": 2566.491
+      }
+    }
+  },
+  "mcnemar": {
+    "B-lp vs T-lp": {
+      "a_only": 93,
+      "b_only": 80,
+      "p_value": 0.3616287367193001
+    }
+  }
+}
