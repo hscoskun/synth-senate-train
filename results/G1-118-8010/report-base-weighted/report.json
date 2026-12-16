@@ -1,0 +1,1061 @@
+{
+  "model": "Llama-3.1-8B-Instruct (B-lp, B-cot, run1, run2) and base Llama-3.1-8B (B-lp-base, B-cot-base, g1-8010)",
+  "sample": {
+    "source": "../synth-senate/data/datasets/G1-118-serra-all",
+    "split": "test",
+    "source_bytes": 379734909,
+    "source_code_commit": "dfc682d3ac750765c207e9f64dc95e911854cde9",
+    "dataset_name": "G1-118-serra-all",
+    "n_requested": 2000,
+    "n_written": 2000,
+    "seed": 0,
+    "break_share": 0.2,
+    "groups": {
+      "breaks": {
+        "population": 2375,
+        "sampled": 400,
+        "weight": 5.9375
+      },
+      "no_breaks": {
+        "population": 29654,
+        "sampled": 1600,
+        "weight": 18.53375
+      }
+    },
+    "senators_in_sample": 103
+  },
+  "full_split_reference": {
+    "always_Yea": 0.5948671516438228,
+    "always_Nay": 0.4051328483561772,
+    "party_line": 0.925790526184227,
+    "party_line_coverage": 0.9992194573667613,
+    "party_line_on_breaks": 0.0,
+    "senator_train_majority": 0.7552447552447552,
+    "senator_train_majority_coverage": 0.9866995535296138,
+    "senator_train_majority_on_breaks": 0.5864693446088795,
+    "n": 32029
+  },
+  "n_compared": 2000,
+  "runs": {
+    "B-lp": {
+      "n": 2000,
+      "weighted": true,
+      "accuracy": 0.8579001061537981,
+      "unweighted_accuracy": 0.831,
+      "gold_labels": {
+        "Yea": 1199,
+        "Nay": 801
+      },
+      "pred_labels": {
+        "Yea": 1169,
+        "Nay": 831
+      },
+      "per_label_accuracy": {
+        "Yea": 0.8744613647652268,
+        "Nay": 0.8319922642330465
+      },
+      "macro_accuracy": 0.8532268144991366,
+      "macro_f1": 0.8514087216000302,
+      "per_label": {
+        "Yea": {
+          "precision": 0.8906188162131471,
+          "recall": 0.8744613647652268,
+          "f1": 0.8824661382574116,
+          "support": 19538.965
+        },
+        "Nay": {
+          "precision": 0.8090316035862021,
+          "recall": 0.8319922642330465,
+          "f1": 0.8203513049426489,
+          "support": 12490.035000000002
+        }
+      },
+      "unparsed_rate": 0.0,
+      "always_Yea_accuracy": 0.6100398076742951,
+      "always_Nay_accuracy": 0.38996019232570484,
+      "accuracy_on_breaks": 0.66,
+      "accuracy_on_non_breaks": 0.874296435272045,
+      "n_breaks": 400,
+      "reference": {
+        "always_Yea": 0.6100398076742951,
+        "always_Nay": 0.38996019232570484,
+        "party_line": 0.9258055168128018,
+        "party_line_coverage": 0.9995,
+        "party_line_on_breaks": 0.0,
+        "senator_train_majority": 0.7771397953486489,
+        "senator_train_majority_coverage": 0.988,
+        "senator_train_majority_on_breaks": 0.6015037593984962
+      },
+      "breakdowns": {
+        "margin": {
+          "close (<=10)": {
+            "n": 870,
+            "accuracy": 0.8860769589170073
+          },
+          "lopsided (>40)": {
+            "n": 533,
+            "accuracy": 0.7955244526204184
+          },
+          "mid (11-40)": {
+            "n": 597,
+            "accuracy": 0.8631003566734435
+          }
+        },
+        "party": {
+          "D": {
+            "n": 886,
+            "accuracy": 0.9088805356288245
+          },
+          "I": {
+            "n": 64,
+            "accuracy": 0.8487194404901899
+          },
+          "R": {
+            "n": 1050,
+            "accuracy": 0.8066583535188073
+          }
+        },
+        "seen_in_train": {
+          "False": {
+            "n": 24,
+            "accuracy": 0.9005006203527769
+          },
+          "True": {
+            "n": 1976,
+            "accuracy": 0.8573173719526618
+          }
+        },
+        "gold": {
+          "Nay": {
+            "n": 801,
+            "accuracy": 0.8319922642330465
+          },
+          "Yea": {
+            "n": 1199,
+            "accuracy": 0.8744613647652268
+          }
+        }
+      },
+      "ci95": {
+        "accuracy": [
+          0.8418320610567102,
+          0.8741429729786244
+        ],
+        "macro_f1": [
+          0.8347315683579042,
+          0.8685228909256256
+        ],
+        "macro_accuracy": [
+          0.836096911538587,
+          0.870194735747222
+        ],
+        "Nay_f1": [
+          0.798605153883474,
+          0.840956098432423
+        ],
+        "accuracy_on_breaks": [
+          0.6125,
+          0.7025
+        ]
+      },
+      "rows_scored_exactly": 2000,
+      "seconds": 1562.5586545467377,
+      "n_prompts_truncated": 0,
+      "prompt_tokens": {
+        "median": 2572,
+        "max": 3124,
+        "mean": 2566.491
+      }
+    },
+    "B-cot": {
+      "n": 2000,
+      "weighted": true,
+      "accuracy": 0.8362594445658622,
+      "unweighted_accuracy": 0.814,
+      "gold_labels": {
+        "Yea": 1199,
+        "Nay": 801
+      },
+      "pred_labels": {
+        "Yea": 1317,
+        "Nay": 683
+      },
+      "per_label_accuracy": {
+        "Yea": 0.9091887031887309,
+        "Nay": 0.7221715151318631
+      },
+      "macro_accuracy": 0.815680109160297,
+      "macro_f1": 0.8230708550174225,
+      "per_label": {
+        "Yea": {
+          "precision": 0.8365840571635275,
+          "recall": 0.9091887031887309,
+          "f1": 0.8713766090466434,
+          "support": 19538.965
+        },
+        "Nay": {
+          "precision": 0.8356208626191237,
+          "recall": 0.7221715151318631,
+          "f1": 0.7747651009882016,
+          "support": 12490.035000000002
+        }
+      },
+      "unparsed_rate": 0.0,
+      "always_Yea_accuracy": 0.6100398076742951,
+      "always_Nay_accuracy": 0.38996019232570484,
+      "accuracy_on_breaks": 0.6725,
+      "accuracy_on_non_breaks": 0.8492808005003126,
+      "n_breaks": 400,
+      "reference": {
+        "always_Yea": 0.6100398076742951,
+        "always_Nay": 0.38996019232570484,
+        "party_line": 0.9258055168128018,
+        "party_line_coverage": 0.9995,
+        "party_line_on_breaks": 0.0,
+        "senator_train_majority": 0.7771397953486489,
+        "senator_train_majority_coverage": 0.988,
+        "senator_train_majority_on_breaks": 0.6015037593984962
+      },
+      "breakdowns": {
+        "margin": {
+          "close (<=10)": {
+            "n": 870,
+            "accuracy": 0.8628827183029417
+          },
+          "lopsided (>40)": {
+            "n": 533,
+            "accuracy": 0.8165365724516573
+          },
+          "mid (11-40)": {
+            "n": 597,
+            "accuracy": 0.8068885653691449
+          }
+        },
+        "party": {
+          "D": {
+            "n": 886,
+            "accuracy": 0.8905871411869678
+          },
+          "I": {
+            "n": 64,
+            "accuracy": 0.8979006003589775
+          },
+          "R": {
+            "n": 1050,
+            "accuracy": 0.776963477256128
+          }
+        },
+        "seen_in_train": {
+          "False": {
+            "n": 24,
+            "accuracy": 0.857619638431216
+          },
+          "True": {
+            "n": 1976,
+            "accuracy": 0.8359672575877872
+          }
+        },
+        "gold": {
+          "Nay": {
+            "n": 801,
+            "accuracy": 0.7221715151318631
+          },
+          "Yea": {
+            "n": 1199,
+            "accuracy": 0.9091887031887309
+          }
+        }
+      },
+      "ci95": {
+        "accuracy": [
+          0.8201372615290323,
+          0.8523964598253972
+        ],
+        "macro_f1": [
+          0.8048522044355457,
+          0.840413188586074
+        ],
+        "macro_accuracy": [
+          0.797130450213366,
+          0.833377006539184
+        ],
+        "Nay_f1": [
+          0.7493865312200846,
+          0.7976410448901883
+        ],
+        "accuracy_on_breaks": [
+          0.6275,
+          0.7175
+        ]
+      },
+      "mean_gen_tokens": 400.5095,
+      "hit_max_new_tokens": 0,
+      "seconds": 1427.536533355713,
+      "n_prompts_truncated": 0,
+      "prompt_tokens": {
+        "median": 2644,
+        "max": 3196,
+        "mean": 2638.491
+      }
+    },
+    "B-lp-base": {
+      "n": 2000,
+      "weighted": true,
+      "accuracy": 0.7514448234412564,
+      "unweighted_accuracy": 0.7295,
+      "gold_labels": {
+        "Yea": 1199,
+        "Nay": 801
+      },
+      "pred_labels": {
+        "Yea": 1700,
+        "Nay": 300
+      },
+      "per_label_accuracy": {
+        "Yea": 0.9887650139093856,
+        "Nay": 0.3801895871388671
+      },
+      "macro_accuracy": 0.6844773005241264,
+      "macro_f1": 0.6865797548955916,
+      "per_label": {
+        "Yea": {
+          "precision": 0.7139247361472058,
+          "recall": 0.9887650139093856,
+          "f1": 0.8291631539373332,
+          "support": 19538.965
+        },
+        "Nay": {
+          "precision": 0.9558141050366072,
+          "recall": 0.3801895871388671,
+          "f1": 0.5439963558538501,
+          "support": 12490.035000000002
+        }
+      },
+      "unparsed_rate": 0.0,
+      "always_Yea_accuracy": 0.6100398076742951,
+      "always_Nay_accuracy": 0.38996019232570484,
+      "accuracy_on_breaks": 0.59,
+      "accuracy_on_non_breaks": 0.7648530331457162,
+      "n_breaks": 400,
+      "reference": {
+        "always_Yea": 0.6100398076742951,
+        "always_Nay": 0.38996019232570484,
+        "party_line": 0.9258055168128018,
+        "party_line_coverage": 0.9995,
+        "party_line_on_breaks": 0.0,
+        "senator_train_majority": 0.7771397953486489,
+        "senator_train_majority_coverage": 0.988,
+        "senator_train_majority_on_breaks": 0.6015037593984962
+      },
+      "breakdowns": {
+        "margin": {
+          "close (<=10)": {
+            "n": 870,
+            "accuracy": 0.7338257261169379
+          },
+          "lopsided (>40)": {
+            "n": 533,
+            "accuracy": 0.8146757796267216
+          },
+          "mid (11-40)": {
+            "n": 597,
+            "accuracy": 0.7270112576382021
+          }
+        },
+        "party": {
+          "D": {
+            "n": 886,
+            "accuracy": 0.8617668487752667
+          },
+          "I": {
+            "n": 64,
+            "accuracy": 0.8736671411771987
+          },
+          "R": {
+            "n": 1050,
+            "accuracy": 0.6312276068033865
+          }
+        },
+        "seen_in_train": {
+          "False": {
+            "n": 24,
+            "accuracy": 0.8147386565096553
+          },
+          "True": {
+            "n": 1976,
+            "accuracy": 0.7505790244727817
+          }
+        },
+        "gold": {
+          "Nay": {
+            "n": 801,
+            "accuracy": 0.3801895871388671
+          },
+          "Yea": {
+            "n": 1199,
+            "accuracy": 0.9887650139093856
+          }
+        }
+      },
+      "ci95": {
+        "accuracy": [
+          0.7316594290772213,
+          0.7696779021792344
+        ],
+        "macro_f1": [
+          0.662118564193114,
+          0.7085803603128185
+        ],
+        "macro_accuracy": [
+          0.6658806833750159,
+          0.7021470556491152
+        ],
+        "Nay_f1": [
+          0.5055437051943902,
+          0.5796701896224655
+        ],
+        "accuracy_on_breaks": [
+          0.54,
+          0.6375
+        ]
+      },
+      "rows_scored_exactly": 2000,
+      "seconds": 1541.3056464195251,
+      "n_prompts_truncated": 0,
+      "prompt_tokens": {
+        "median": 2540,
+        "max": 3092,
+        "mean": 2534.491
+      }
+    },
+    "B-cot-base": {
+      "n": 2000,
+      "weighted": true,
+      "accuracy": 0.6835567766711418,
+      "unweighted_accuracy": 0.6705,
+      "gold_labels": {
+        "Yea": 1199,
+        "Nay": 801
+      },
+      "pred_labels": {
+        "Yea": 1554,
+        "Nay": 446
+      },
+      "per_label_accuracy": {
+        "Yea": 0.8828961769469367,
+        "Nay": 0.37171733305791377
+      },
+      "macro_accuracy": 0.6273067550024252,
+      "macro_f1": 0.625529660376664,
+      "per_label": {
+        "Yea": {
+          "precision": 0.6873366164438416,
+          "recall": 0.8828961769469367,
+          "f1": 0.7729387304712682,
+          "support": 19538.965
+        },
+        "Nay": {
+          "precision": 0.6698691358202818,
+          "recall": 0.37171733305791377,
+          "f1": 0.47812059028205983,
+          "support": 12490.035000000002
+        }
+      },
+      "unparsed_rate": 0.0,
+      "always_Yea_accuracy": 0.6100398076742951,
+      "always_Nay_accuracy": 0.38996019232570484,
+      "accuracy_on_breaks": 0.5875,
+      "accuracy_on_non_breaks": 0.6910569105691057,
+      "n_breaks": 400,
+      "reference": {
+        "always_Yea": 0.6100398076742951,
+        "always_Nay": 0.38996019232570484,
+        "party_line": 0.9258055168128018,
+        "party_line_coverage": 0.9995,
+        "party_line_on_breaks": 0.0,
+        "senator_train_majority": 0.7771397953486489,
+        "senator_train_majority_coverage": 0.988,
+        "senator_train_majority_on_breaks": 0.6015037593984962
+      },
+      "breakdowns": {
+        "margin": {
+          "close (<=10)": {
+            "n": 870,
+            "accuracy": 0.6411886369553487
+          },
+          "lopsided (>40)": {
+            "n": 533,
+            "accuracy": 0.7824356303878682
+          },
+          "mid (11-40)": {
+            "n": 597,
+            "accuracy": 0.6712892733397565
+          }
+        },
+        "party": {
+          "D": {
+            "n": 886,
+            "accuracy": 0.8688770125962799
+          },
+          "I": {
+            "n": 64,
+            "accuracy": 0.726837903076066
+          },
+          "R": {
+            "n": 1050,
+            "accuracy": 0.49225344339720023
+          }
+        },
+        "seen_in_train": {
+          "False": {
+            "n": 24,
+            "accuracy": 0.7718576745880945
+          },
+          "True": {
+            "n": 1976,
+            "accuracy": 0.6823489050251116
+          }
+        },
+        "gold": {
+          "Nay": {
+            "n": 801,
+            "accuracy": 0.37171733305791377
+          },
+          "Yea": {
+            "n": 1199,
+            "accuracy": 0.8828961769469367
+          }
+        }
+      },
+      "ci95": {
+        "accuracy": [
+          0.6608588011179084,
+          0.7061983016731527
+        ],
+        "macro_f1": [
+          0.5993948469479424,
+          0.6489890018127957
+        ],
+        "macro_accuracy": [
+          0.605946944225186,
+          0.6471447965114179
+        ],
+        "Nay_f1": [
+          0.43914610278904176,
+          0.5129817814334361
+        ],
+        "accuracy_on_breaks": [
+          0.54,
+          0.6375
+        ]
+      },
+      "mean_gen_tokens": 248.012,
+      "hit_max_new_tokens": 197,
+      "rows_scored_exactly": 2000,
+      "seconds": 2905.2736740112305,
+      "n_prompts_truncated": 0,
+      "prompt_tokens": {
+        "median": 2619,
+        "max": 3171,
+        "mean": 2613.491
+      }
+    },
+    "run1": {
+      "n": 2000,
+      "weighted": true,
+      "accuracy": 0.8464448234412563,
+      "unweighted_accuracy": 0.8245,
+      "gold_labels": {
+        "Yea": 1199,
+        "Nay": 801
+      },
+      "pred_labels": {
+        "Yea": 1276,
+        "Nay": 724
+      },
+      "per_label_accuracy": {
+        "Yea": 0.9016371900968143,
+        "Nay": 0.760103854793041
+      },
+      "macro_accuracy": 0.8308705224449277,
+      "macro_f1": 0.8358882879870408,
+      "per_label": {
+        "Yea": {
+          "precision": 0.8546423301140431,
+          "recall": 0.9016371900968143,
+          "f1": 0.877511011424087,
+          "support": 19538.965
+        },
+        "Nay": {
+          "precision": 0.831642468304151,
+          "recall": 0.760103854793041,
+          "f1": 0.7942655645499945,
+          "support": 12490.035000000002
+        }
+      },
+      "unparsed_rate": 0.0,
+      "always_Yea_accuracy": 0.6100398076742951,
+      "always_Nay_accuracy": 0.38996019232570484,
+      "accuracy_on_breaks": 0.685,
+      "accuracy_on_non_breaks": 0.8599124452782989,
+      "n_breaks": 400,
+      "reference": {
+        "always_Yea": 0.6100398076742951,
+        "always_Nay": 0.38996019232570484,
+        "party_line": 0.9258055168128018,
+        "party_line_coverage": 0.9995,
+        "party_line_on_breaks": 0.0,
+        "senator_train_majority": 0.7771397953486489,
+        "senator_train_majority_coverage": 0.988,
+        "senator_train_majority_on_breaks": 0.6015037593984962
+      },
+      "breakdowns": {
+        "margin": {
+          "close (<=10)": {
+            "n": 870,
+            "accuracy": 0.8648484592847505
+          },
+          "lopsided (>40)": {
+            "n": 533,
+            "accuracy": 0.8149058907143865
+          },
+          "mid (11-40)": {
+            "n": 597,
+            "accuracy": 0.8417964400566489
+          }
+        },
+        "party": {
+          "D": {
+            "n": 886,
+            "accuracy": 0.9025757619836655
+          },
+          "I": {
+            "n": 64,
+            "accuracy": 0.9338936683790308
+          },
+          "R": {
+            "n": 1050,
+            "accuracy": 0.7836204978102805
+          }
+        },
+        "seen_in_train": {
+          "False": {
+            "n": 24,
+            "accuracy": 0.9005006203527769
+          },
+          "True": {
+            "n": 1976,
+            "accuracy": 0.8457053919526389
+          }
+        },
+        "gold": {
+          "Nay": {
+            "n": 801,
+            "accuracy": 0.760103854793041
+          },
+          "Yea": {
+            "n": 1199,
+            "accuracy": 0.9016371900968143
+          }
+        }
+      },
+      "ci95": {
+        "accuracy": [
+          0.8296620852781907,
+          0.8631283359207395
+        ],
+        "macro_f1": [
+          0.817784668329616,
+          0.853654593672205
+        ],
+        "macro_accuracy": [
+          0.8126387714017256,
+          0.8498439954873281
+        ],
+        "Nay_f1": [
+          0.7708748141268054,
+          0.8190448882129288
+        ],
+        "accuracy_on_breaks": [
+          0.64,
+          0.7325
+        ]
+      },
+      "rows_scored_exactly": 2000,
+      "seconds": 1733.139865398407,
+      "n_prompts_truncated": 0,
+      "prompt_tokens": {
+        "median": 2572,
+        "max": 3124,
+        "mean": 2566.491
+      }
+    },
+    "run2": {
+      "n": 2000,
+      "weighted": true,
+      "accuracy": 0.8806305223391301,
+      "unweighted_accuracy": 0.852,
+      "gold_labels": {
+        "Yea": 1199,
+        "Nay": 801
+      },
+      "pred_labels": {
+        "Yea": 1137,
+        "Nay": 863
+      },
+      "per_label_accuracy": {
+        "Yea": 0.8785594579856201,
+        "Nay": 0.8838704215000197
+      },
+      "macro_accuracy": 0.88121493974282,
+      "macro_f1": 0.8760970638973868,
+      "per_label": {
+        "Yea": {
+          "precision": 0.9220877007381315,
+          "recall": 0.8785594579856201,
+          "f1": 0.89979746076392,
+          "support": 19538.965
+        },
+        "Nay": {
+          "precision": 0.8230873382419769,
+          "recall": 0.8838704215000197,
+          "f1": 0.8523966670308538,
+          "support": 12490.035000000002
+        }
+      },
+      "unparsed_rate": 0.0,
+      "always_Yea_accuracy": 0.6100398076742951,
+      "always_Nay_accuracy": 0.38996019232570484,
+      "accuracy_on_breaks": 0.67,
+      "accuracy_on_non_breaks": 0.8980612883051907,
+      "n_breaks": 400,
+      "reference": {
+        "always_Yea": 0.6100398076742951,
+        "always_Nay": 0.38996019232570484,
+        "party_line": 0.9258055168128018,
+        "party_line_coverage": 0.9995,
+        "party_line_on_breaks": 0.0,
+        "senator_train_majority": 0.7771397953486489,
+        "senator_train_majority_coverage": 0.988,
+        "senator_train_majority_on_breaks": 0.6015037593984962
+      },
+      "breakdowns": {
+        "margin": {
+          "close (<=10)": {
+            "n": 870,
+            "accuracy": 0.9103760450296658
+          },
+          "lopsided (>40)": {
+            "n": 533,
+            "accuracy": 0.809733731372653
+          },
+          "mid (11-40)": {
+            "n": 597,
+            "accuracy": 0.8905342178721549
+          }
+        },
+        "party": {
+          "D": {
+            "n": 886,
+            "accuracy": 0.9249990489090907
+          },
+          "I": {
+            "n": 64,
+            "accuracy": 0.9214198180355263
+          },
+          "R": {
+            "n": 1050,
+            "accuracy": 0.8328316834644597
+          }
+        },
+        "seen_in_train": {
+          "False": {
+            "n": 24,
+            "accuracy": 0.9005006203527769
+          },
+          "True": {
+            "n": 1976,
+            "accuracy": 0.8803587184440317
+          }
+        },
+        "gold": {
+          "Nay": {
+            "n": 801,
+            "accuracy": 0.8838704215000197
+          },
+          "Yea": {
+            "n": 1199,
+            "accuracy": 0.8785594579856201
+          }
+        }
+      },
+      "ci95": {
+        "accuracy": [
+          0.8670128677649678,
+          0.8942121014443416
+        ],
+        "macro_f1": [
+          0.8617445830901893,
+          0.8897343616872571
+        ],
+        "macro_accuracy": [
+          0.8668656270016171,
+          0.8946370341996366
+        ],
+        "Nay_f1": [
+          0.8339923360062896,
+          0.869841264744413
+        ],
+        "accuracy_on_breaks": [
+          0.6225,
+          0.715
+        ]
+      },
+      "rows_scored_exactly": 2000,
+      "seconds": 1757.554976940155,
+      "n_prompts_truncated": 0,
+      "prompt_tokens": {
+        "median": 2572,
+        "max": 3124,
+        "mean": 2566.491
+      }
+    },
+    "g1-8010": {
+      "n": 2000,
+      "weighted": true,
+      "accuracy": 0.8779001061537981,
+      "unweighted_accuracy": 0.851,
+      "gold_labels": {
+        "Yea": 1199,
+        "Nay": 801
+      },
+      "pred_labels": {
+        "Yea": 1149,
+        "Nay": 851
+      },
+      "per_label_accuracy": {
+        "Yea": 0.8787895111127944,
+        "Nay": 0.8765087527777142
+      },
+      "macro_accuracy": 0.8776491319452543,
+      "macro_f1": 0.873110036138314,
+      "per_label": {
+        "Yea": {
+          "precision": 0.9175756915061537,
+          "recall": 0.8787895111127944,
+          "f1": 0.8977638758222198,
+          "support": 19538.965
+        },
+        "Nay": {
+          "precision": 0.8221435905542618,
+          "recall": 0.8765087527777142,
+          "f1": 0.848456196454408,
+          "support": 12490.035000000002
+        }
+      },
+      "unparsed_rate": 0.0,
+      "always_Yea_accuracy": 0.6100398076742951,
+      "always_Nay_accuracy": 0.38996019232570484,
+      "accuracy_on_breaks": 0.68,
+      "accuracy_on_non_breaks": 0.8943089430894309,
+      "n_breaks": 400,
+      "reference": {
+        "always_Yea": 0.6100398076742951,
+        "always_Nay": 0.38996019232570484,
+        "party_line": 0.9258055168128018,
+        "party_line_coverage": 0.9995,
+        "party_line_on_breaks": 0.0,
+        "senator_train_majority": 0.7771397953486489,
+        "senator_train_majority_coverage": 0.988,
+        "senator_train_majority_on_breaks": 0.6015037593984962
+      },
+      "breakdowns": {
+        "margin": {
+          "close (<=10)": {
+            "n": 870,
+            "accuracy": 0.9108064927712738
+          },
+          "lopsided (>40)": {
+            "n": 533,
+            "accuracy": 0.7929383729495516
+          },
+          "mid (11-40)": {
+            "n": 597,
+            "accuracy": 0.8945664245927825
+          }
+        },
+        "party": {
+          "D": {
+            "n": 886,
+            "accuracy": 0.9296930422025411
+          },
+          "I": {
+            "n": 64,
+            "accuracy": 0.9272996224546636
+          },
+          "R": {
+            "n": 1050,
+            "accuracy": 0.8219856589258809
+          }
+        },
+        "seen_in_train": {
+          "False": {
+            "n": 24,
+            "accuracy": 0.9005006203527769
+          },
+          "True": {
+            "n": 1976,
+            "accuracy": 0.877590952782421
+          }
+        },
+        "gold": {
+          "Nay": {
+            "n": 801,
+            "accuracy": 0.8765087527777142
+          },
+          "Yea": {
+            "n": 1199,
+            "accuracy": 0.8787895111127944
+          }
+        }
+      },
+      "ci95": {
+        "accuracy": [
+          0.8634962519167769,
+          0.8915822710384155
+        ],
+        "macro_f1": [
+          0.8577706883572869,
+          0.887065122494697
+        ],
+        "macro_accuracy": [
+          0.8633765046224704,
+          0.8920680345389791
+        ],
+        "Nay_f1": [
+          0.8292230454154916,
+          0.8662338746156031
+        ],
+        "accuracy_on_breaks": [
+          0.6325,
+          0.725
+        ]
+      },
+      "rows_scored_exactly": 2000,
+      "seconds": 1722.5105865001678,
+      "n_prompts_truncated": 0,
+      "prompt_tokens": {
+        "median": 2540,
+        "max": 3092,
+        "mean": 2534.491
+      }
+    }
+  },
+  "mcnemar": {
+    "B-lp vs B-cot": {
+      "a_only": 164,
+      "b_only": 130,
+      "p_value": 0.05409449675623992
+    },
+    "B-lp vs B-lp-base": {
+      "a_only": 370,
+      "b_only": 167,
+      "p_value": 1.1048875235288892e-18
+    },
+    "B-lp vs B-cot-base": {
+      "a_only": 495,
+      "b_only": 174,
+      "p_value": 1.4769664923242018e-36
+    },
+    "B-lp vs run1": {
+      "a_only": 93,
+      "b_only": 80,
+      "p_value": 0.3616287367193001
+    },
+    "B-lp vs run2": {
+      "a_only": 62,
+      "b_only": 104,
+      "p_value": 0.0013880533620918968
+    },
+    "B-lp vs g1-8010": {
+      "a_only": 80,
+      "b_only": 120,
+      "p_value": 0.0056851559967503055
+    },
+    "B-cot vs B-lp-base": {
+      "a_only": 302,
+      "b_only": 133,
+      "p_value": 3.369695727343996e-16
+    },
+    "B-cot vs B-cot-base": {
+      "a_only": 455,
+      "b_only": 168,
+      "p_value": 1.709625880449236e-31
+    },
+    "B-cot vs run1": {
+      "a_only": 145,
+      "b_only": 166,
+      "p_value": 0.2567182934224209
+    },
+    "B-cot vs run2": {
+      "a_only": 124,
+      "b_only": 200,
+      "p_value": 2.8573266979457556e-05
+    },
+    "B-cot vs g1-8010": {
+      "a_only": 128,
+      "b_only": 202,
+      "p_value": 5.479601109777316e-05
+    },
+    "B-lp-base vs B-cot-base": {
+      "a_only": 303,
+      "b_only": 185,
+      "p_value": 1.0301112233471534e-07
+    },
+    "B-lp-base vs run1": {
+      "a_only": 125,
+      "b_only": 315,
+      "p_value": 5.3306600810768674e-20
+    },
+    "B-lp-base vs run2": {
+      "a_only": 164,
+      "b_only": 409,
+      "p_value": 3.8986792711209107e-25
+    },
+    "B-lp-base vs g1-8010": {
+      "a_only": 158,
+      "b_only": 401,
+      "p_value": 2.336047952474356e-25
+    },
+    "B-cot-base vs run1": {
+      "a_only": 165,
+      "b_only": 473,
+      "p_value": 2.3283636732565992e-35
+    },
+    "B-cot-base vs run2": {
+      "a_only": 168,
+      "b_only": 531,
+      "p_value": 1.0122087682903308e-44
+    },
+    "B-cot-base vs g1-8010": {
+      "a_only": 166,
+      "b_only": 527,
+      "p_value": 1.248916738858115e-44
+    },
+    "run1 vs run2": {
+      "a_only": 81,
+      "b_only": 136,
+      "p_value": 0.0002298990579625749
+    },
+    "run1 vs g1-8010": {
+      "a_only": 94,
+      "b_only": 147,
+      "p_value": 0.0007747725596808305
+    },
+    "run2 vs g1-8010": {
+      "a_only": 68,
+      "b_only": 66,
+      "p_value": 0.9312017456335958
+    }
+  }
+}

@@ -5,10 +5,15 @@ Party line = predict the senator's caucus majority (uses other senators' votes o
 
 ## G1-118 (118th Congress, all senators), test = 2024 votes
 
-| Sample | Party line | No thinking | Thinking | Breaks: no thinking | Breaks: thinking |
-|---|---|---|---|---|---|
-| 2k, weighted to the full test set (`baselines/report.md`) | 92.6 | 85.8 | 83.6 | 66.0 | 67.2 |
-| 2k balanced, 50% breaks, unweighted (`balanced/report.md`) | 50.0 | 77.7 | 76.8 | 68.4 | 70.6 |
+| Sample | Party line | No thinking | Thinking | Base: no thinking | Base: thinking | Breaks: no thinking | Breaks: thinking | Breaks: base no thinking | Breaks: base thinking |
+|---|---|---|---|---|---|---|---|---|---|
+| 2k, weighted to the full test set (`baselines/report.md`) | 92.6 | 85.8 | 83.6 | 75.1 | 68.4 | 66.0 | 67.2 | 59.0 | 58.8 |
+| 2k balanced, 50% breaks, unweighted (`balanced/report.md`) | 50.0 | 77.7 | 76.8 | 68.0 | 62.6 | 68.4 | 70.6 | 59.5 | 55.8 |
+
+Base = base `meta-llama/Llama-3.1-8B` with plain-text prompts (B-lp-base, B-cot-base, 2026-12-15), same method as the single-senator B-cot-base runs below (thinking: frequency penalty 0.5, at most 512 tokens).
+- The base model is 9.7–17.4 points below Instruct (McNemar p < 1e-14 for every base vs Instruct pair).
+- It leans Yea: 85–87% Yea predicted without thinking and 76–78% with thinking, vs 61% (weighted) and 57% (balanced) gold.
+- Thinking hurts the base model further: −6.7 (weighted) and −5.4 (balanced), p < 1e-5. About 10% of thinking answers hit the 512-token limit (197 and 209 of 2,000).
 
 ## Single senators, full test set (2024-01 to 2026-11, 118th + 119th Congress)
 
@@ -135,3 +140,42 @@ Reports:
 - `results/G1-118-8010/report-weighted/report.md`
 - `results/G1-118-8010/report-balanced/report.md`
 - `results/G1-118-8010/report-test350/report.md`
+
+## Run 3: base Llama-3.1-8B, team CLI `g1` recipe, on G1-118-8010 (2026-12-16)
+
+Same data as run 2 (`data/G1-118-8010`: 2,800 train, 350 val, 2023), trained with `senate-train-cli` (`senate-train run <local G1-118-8010 folder> --recipe g1`, run id `G1-118-8010__g1__s0`).
+- Base `meta-llama/Llama-3.1-8B`, plain-text prompt, exact log p(" Yea") vs log p(" Nay").
+- LoRA r=16, alpha 32, all linear layers; lr 2e-4, warmup 5%; batch 32; up to 2 epochs.
+- Val check 4 times per epoch on all 350 val votes; best step chosen by **val NLL**; early stopping after 2 checks without improvement.
+- Differences from run 2: base instead of Instruct, plain prompt instead of chat template, lr 2e-4 vs 1e-4, all 350 val votes vs 200, selection by val NLL vs val accuracy.
+
+Job 1108573 took 2h33m on an A40 and stopped early at step 110 (1.25 epochs).
+
+| Step | 0 | 22 | 44 | 66 | 88 | 110 |
+|---|---|---|---|---|---|---|
+| val acc | 72.6 | 85.7 | 87.7 | **89.4** | 86.9 | 90.6 |
+| val NLL | 0.509 | 0.368 | 0.405 | **0.232** | 0.360 | 0.316 |
+
+The selected adapter (step 66) was scored with `generate_eval.py --prompt-format plain --adapter` (vLLM). On the 20 test votes the CLI also scored, all 20 predictions match the CLI's (median score difference 0.0).
+
+| Test | Run | Accuracy | Party breaks | Nay F1 | McNemar vs run 2 | McNemar vs base B-lp |
+|---|---|---|---|---|---|---|
+| Weighted 2k | B-lp-base (untrained) | 75.1 [73.2, 77.0] | 59.0 | 54.4 | – | – |
+| Weighted 2k | run 2 (Instruct) | 88.1 [86.7, 89.4] | 67.0 | 85.2 | – | – |
+| Weighted 2k | **run 3 (base)** | 87.8 [86.3, 89.2] | 68.0 | 84.8 | p = 0.93 | p = 2e-25 |
+| Balanced 2k | B-lp-base (untrained) | 68.0 [65.9, 70.0] | 59.5 | 42.8 | – | – |
+| Balanced 2k | run 2 (Instruct) | 79.0 [77.3, 80.8] | 68.5 | 76.1 | – | – |
+| Balanced 2k | **run 3 (base)** | 79.6 [77.9, 81.3] | 70.6 | 76.9 | p = 0.44 | p = 8e-20 |
+| New test (350) | run 2 (Instruct) | 84.9 [80.9, 88.9] | 76.9 (n=26) | 80.7 | – | – |
+| New test (350) | **run 3 (base)** | 86.0 [82.3, 89.4] | 84.6 (n=26) | 82.1 | p = 0.56 | – |
+
+Takeaways:
+- **Same result as run 2 from a much weaker start:** training lifts the base model by 12.7 (weighted) and 11.6 (balanced) points, to the same level as Instruct run 2 (no significant difference on any test set).
+- **Beats untrained Instruct:** +2.0 on the weighted 2k (p = 0.006) and +1.9 on the balanced 2k (p = 0.02).
+- **Yea bias gone:** predicted Yea 57.5% vs 60% gold (weighted), 54.8% vs 56.7% (balanced).
+- **Still below party line** (87.8 vs 92.6 on the weighted 2k); party-break accuracy is 68–71, like the other runs.
+
+Reports (all runs side by side, with McNemar for every pair):
+- `results/G1-118-8010/report-base-weighted/report.md`
+- `results/G1-118-8010/report-base-balanced/report.md`
+- `results/G1-118-8010/report-base-test350/report.md`
