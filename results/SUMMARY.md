@@ -15,6 +15,33 @@ Base = base `meta-llama/Llama-3.1-8B` with plain-text prompts (B-lp-base, B-cot-
 - It leans Yea: 85–87% Yea predicted without thinking and 76–78% with thinking, vs 61% (weighted) and 57% (balanced) gold.
 - Thinking hurts the base model further: −6.7 (weighted) and −5.4 (balanced), p < 1e-5. About 10% of thinking answers hit the 512-token limit (197 and 209 of 2,000).
 
+## G1-118 combined: average of the weighted and balanced 2k samples
+
+One number per run: the mean of weighted-2k accuracy (realistic vote mix) and balanced-2k accuracy (50% party breaks), so both count equally.
+- 95% CIs and p-values come from a bootstrap that resamples each sample separately (5,000 draws; `scripts/average_reports.py`, output `results/G1-118-8010/report-base-average.json`).
+- 242 votes are in both samples; the bootstrap treats the samples as independent, so the CIs are slightly too narrow.
+- Reference rules: party line averages 71.3 (92.6 and 50.0), always-Yea 58.9.
+
+| Run | Model | Training | Avg accuracy | Weighted 2k | Balanced 2k | Avg on party breaks |
+|---|---|---|---|---|---|---|
+| B-lp | Instruct | none, no thinking | 81.7 [80.5, 82.9] | 85.8 | 77.7 | 67.2 |
+| B-cot | Instruct | none, thinking | 80.2 [78.9, 81.4] | 83.6 | 76.8 | 68.9 |
+| B-lp-base | base | none, no thinking | 71.5 [70.1, 72.9] | 75.1 | 68.0 | 59.2 |
+| B-cot-base | base | none, thinking | 65.5 [63.9, 67.0] | 68.4 | 62.6 | 57.3 |
+| run 1 | Instruct | LoRA, G1-118-balanced | 81.4 [80.2, 82.6] | 84.6 | 78.2 | 69.7 |
+| run 2 | Instruct | LoRA, G1-118-8010 | 83.5 [82.4, 84.6] | 88.1 | 79.0 | 67.8 |
+| **run 3** | base | LoRA (CLI `g1`), G1-118-8010 | **83.7 [82.6, 84.8]** | 87.8 | 79.6 | 69.3 |
+
+| Comparison | Difference in avg accuracy | 95% CI | p |
+|---|---|---|---|
+| run 3 − run 2 | +0.2 | [−0.7, +1.1] | 0.71 |
+| run 3 − run 1 | +2.3 | [+1.2, +3.4] | < 0.001 |
+| run 3 − B-lp | +1.9 | [+0.9, +3.0] | < 0.001 |
+| run 2 − B-lp | +1.8 | [+0.8, +2.7] | < 0.001 |
+| run 3 − B-lp-base | +12.1 | [+10.5, +13.8] | < 0.001 |
+| B-lp-base − B-lp | −10.2 | [−11.8, −8.5] | < 0.001 |
+| B-cot-base − B-lp-base | −6.1 | [−7.6, −4.5] | < 0.001 |
+
 ## Single senators, full test set (2024-01 to 2026-11, 118th + 119th Congress)
 
 | Senator | Votes | Break rate | Party line | No thinking | Thinking | Base: thinking | Breaks: no thinking | Breaks: thinking | Breaks: base thinking |
