@@ -1,5 +1,5 @@
 {
-  "model": "meta-llama/Llama-3.1-8B-Instruct",
+  "model": "Llama-3.1-8B-Instruct (B-lp, B-direct, B-cot) and base Llama-3.1-8B (B-cot-base)",
   "sample": null,
   "full_split_reference": null,
   "n_compared": 1216,
@@ -336,6 +336,118 @@
         "max": 5975,
         "mean": 2737.2023026315787
       }
+    },
+    "B-cot-base": {
+      "n": 1216,
+      "weighted": false,
+      "accuracy": 0.59375,
+      "unweighted_accuracy": 0.59375,
+      "gold_labels": {
+        "Nay": 612,
+        "Yea": 604
+      },
+      "pred_labels": {
+        "Yea": 934,
+        "Nay": 282
+      },
+      "per_label_accuracy": {
+        "Yea": 0.8642384105960265,
+        "Nay": 0.32679738562091504
+      },
+      "macro_accuracy": 0.5955178981084708,
+      "macro_f1": 0.5631154670786023,
+      "per_label": {
+        "Yea": {
+          "precision": 0.5588865096359743,
+          "recall": 0.8642384105960265,
+          "f1": 0.6788036410923276,
+          "support": 604.0
+        },
+        "Nay": {
+          "precision": 0.7092198581560284,
+          "recall": 0.32679738562091504,
+          "f1": 0.44742729306487694,
+          "support": 612.0
+        }
+      },
+      "unparsed_rate": 0.0,
+      "always_Yea_accuracy": 0.4967105263157895,
+      "always_Nay_accuracy": 0.5032894736842105,
+      "accuracy_on_breaks": 0.7021276595744681,
+      "accuracy_on_non_breaks": 0.5846702317290553,
+      "n_breaks": 94,
+      "reference": {
+        "always_Yea": 0.4967105263157895,
+        "always_Nay": 0.5032894736842105,
+        "party_line": 0.9226973684210527,
+        "party_line_coverage": 1.0,
+        "party_line_on_breaks": 0.0
+      },
+      "breakdowns": {
+        "margin": {
+          "close (<=10)": {
+            "n": 812,
+            "accuracy": 0.5591133004926109
+          },
+          "lopsided (>40)": {
+            "n": 175,
+            "accuracy": 0.6857142857142857
+          },
+          "mid (11-40)": {
+            "n": 229,
+            "accuracy": 0.6462882096069869
+          }
+        },
+        "party": {
+          "D": {
+            "n": 1216,
+            "accuracy": 0.59375
+          }
+        },
+        "seen_in_train": {},
+        "gold": {
+          "Nay": {
+            "n": 612,
+            "accuracy": 0.32679738562091504
+          },
+          "Yea": {
+            "n": 604,
+            "accuracy": 0.8642384105960265
+          }
+        }
+      },
+      "ci95": {
+        "accuracy": [
+          0.5641447368421053,
+          0.6217105263157895
+        ],
+        "macro_f1": [
+          0.5323810670490325,
+          0.5909601362086185
+        ],
+        "macro_accuracy": [
+          0.5706592336003464,
+          0.6170959489197481
+        ],
+        "Nay_f1": [
+          0.4041570438799076,
+          0.4843243243243244
+        ],
+        "accuracy_on_breaks": [
+          0.6063829787234043,
+          0.7872340425531915
+        ]
+      },
+      "mean_gen_tokens": 251.53125,
+      "hit_max_new_tokens": 131,
+      "rows_scored_exactly": 1216,
+      "seconds": 1696.860904932022,
+      "n_prompts_truncated": 0,
+      "prompt_tokens": {
+        "median": 2599,
+        "max": 5950,
+        "mean": 2712.2023026315787
+      }
     }
   },
   "mcnemar": {
@@ -349,10 +461,25 @@
       "b_only": 76,
       "p_value": 0.0004219200557028446
     },
+    "B-lp vs B-cot-base": {
+      "a_only": 389,
+      "b_only": 78,
+      "p_value": 1.01811377781369e-50
+    },
     "B-direct vs B-cot": {
       "a_only": 129,
       "b_only": 76,
       "p_value": 0.00026196962599604225
+    },
+    "B-direct vs B-cot-base": {
+      "a_only": 390,
+      "b_only": 77,
+      "p_value": 2.0284990635261554e-51
+    },
+    "B-cot vs B-cot-base": {
+      "a_only": 330,
+      "b_only": 70,
+      "p_value": 1.8570302048365318e-41
     }
   }
 }

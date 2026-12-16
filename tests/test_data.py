@@ -35,3 +35,12 @@ def test_plain_format(tmp_path):
     assert format_prompt("Q?") == "Q?\nAnswer:"
     assert format_answer("Yea") == " Yea"
     assert format_answer("Yea", chat_template=True) == "Yea"
+
+
+def test_render_plain_matches_senate_train_cli():
+    from senate_train.data import render_plain
+
+    msgs = [{"role": "system", "content": " S \n"}, {"role": "user", "content": "U\n"}]
+    assert render_plain(msgs) == "S\n\nU\nAnswer:"
+    assert render_plain("Q") == "Q\nAnswer:"
+    assert format_answer("Yea") == " Yea"

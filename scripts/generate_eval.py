@@ -8,6 +8,13 @@ Modes:
            "Final answer: Yea|Nay", then parse. Llama-3.1-Instruct has no built-in thinking
            mode, so this is how the "with thinking" baseline is defined.
 
+--prompt-format plain (base models such as meta-llama/Llama-3.1-8B, which have no chat template):
+  prompts are rendered as in senate-train-cli (turns joined by blank lines, then "Answer:"), and
+  choices are scored as " Yea" / " Nay". In cot mode the model first reasons after
+  "Answer: Let's think step by step." until it writes "Final answer" (or hits --max-new-tokens);
+  then "\nFinal answer:" is appended and " Yea" / " Nay" are scored by log-prob. So every row
+  gets a prediction even when a base model does not follow the output format.
+
 Writes predictions.jsonl (same fields as evaluate.py, plus raw_output / n_gen_tokens /
 finish_reason for generation modes) and metrics.json.
 
@@ -17,6 +24,10 @@ Examples:
     # after fine-tuning:
     uv run --extra vllm python scripts/generate_eval.py --data data/G1-test-sample-2k \
         --mode logprob --adapter results/G1/final --out results/G1/eval-logprob
+    # base model, thinking (plain prompts as in senate-train-cli):
+    uv run --extra vllm python scripts/generate_eval.py --data data/S1-118-nikolai-C001035 \
+        --mode cot --model meta-llama/Llama-3.1-8B --prompt-format plain \
+        --out results/S1-C001035/B-cot-base
 """
 
 from __future__ import annotations
@@ -31,7 +42,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from _common_args import add_data_args  # noqa: E402
 
-from senate_train.data import format_answer, format_prompt, load_split  # noqa: E402
+from senate_train.data import format_answer, format_prompt, load_split, render_plain  # noqa: E402
 from senate_train.metrics import metrics  # noqa: E402
 from senate_train.parsing import parse_vote  # noqa: E402
 
@@ -43,6 +54,10 @@ SYSTEM_COT = ("First reason step by step about the senator's party and caucus, s
 USER_ONE_WORD = "Answer Yea or Nay."
 USER_COT = ("Think it through step by step, then give your answer on the last line as "
             "\"Final answer: Yea\" or \"Final answer: Nay\".")
+PLAIN_COT_CUE = " Let's think step by step."
+FINAL_CUE = "\nFinal answer:"
+# Plain CoT stops when the model reaches its answer, or starts writing a new example.
+PLAIN_COT_STOP = ["Final answer", "\nSENATOR\n", "\nVOTE TO PREDICT"]
 
 
 def to_cot(msgs):
@@ -64,6 +79,18 @@ def to_cot(msgs):
     if not any(m["role"] == "system" for m in out):
         out.insert(0, {"role": "system", "content": SYSTEM_COT})
     return out
+
+
+def plain_cot_prompt(msgs):
+    """Base-model CoT prompt: plain rendering of the CoT turns; reasoning follows "Answer:"."""
+    if not isinstance(msgs, list):
+        msgs = [{"role": "user", "content": msgs}]
+    return render_plain(to_cot(msgs)) + PLAIN_COT_CUE
+
+
+def plain_answer_prompt(prompt_text, reasoning):
+    """Second stage: the reasoning so far, then the forced answer slot."""
+    return prompt_text + reasoning.rstrip() + FINAL_CUE
 
 
 def prompt_token_ids(text, tok, max_prompt_tokens):
@@ -126,6 +153,8 @@ def main():
     add_data_args(p)
     p.add_argument("--mode", choices=["logprob", "direct", "cot"], required=True)
     p.add_argument("--model", default="meta-llama/Llama-3.1-8B-Instruct")
+    p.add_argument("--prompt-format", choices=["chat_template", "plain"], default="chat_template",
+                   help="plain: base-model prompts as in senate-train-cli (no chat template)")
     p.add_argument("--adapter", default=None, help="folder with a trained LoRA adapter")
     p.add_argument("--split", default="test")
     p.add_argument("--out", required=True)
@@ -135,9 +164,15 @@ def main():
     p.add_argument("--limit", type=int, default=None, help="for quick debugging")
     p.add_argument("--gpu-memory-utilization", type=float, default=0.90)
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--repetition-penalty", type=float, default=1.0,
+                   help="plain cot reasoning only; >1 discourages the loops base models fall into")
+    p.add_argument("--frequency-penalty", type=float, default=0.0,
+                   help="plain cot reasoning only; penalizes tokens by how often generated")
     args = p.parse_args()
+    plain = args.prompt_format == "plain"
     if args.max_new_tokens is None:
-        args.max_new_tokens = {"logprob": 1, "direct": 8, "cot": 1024}[args.mode]
+        args.max_new_tokens = {"logprob": 1, "direct": 8,
+                               "cot": 512 if plain else 1024}[args.mode]
 
     from transformers import AutoTokenizer
     from vllm import LLM, SamplingParams
@@ -147,22 +182,29 @@ def main():
     rows = rows[args.offset:]
     if args.limit:
         rows = rows[: args.limit]
-    if not isinstance(rows[0]["prompt"], list):
+    if plain:
+        args.chat_template = False  # gen_eval.sbatch always passes --chat-template
+    elif not isinstance(rows[0]["prompt"], list):
         args.chat_template = args.chat_template or args.mode != "logprob"
 
     tok = AutoTokenizer.from_pretrained(args.model)
-    prompts_ids, n_cut = [], 0
+    prompts_ids, texts, n_cut = [], [], 0
     for r in rows:
         msgs = r["prompt"]
-        if args.mode == "cot":
-            if not isinstance(msgs, list):
-                msgs = [{"role": "user", "content": msgs}]
-            msgs = to_cot(msgs)
-        text = format_prompt(msgs, tok, args.chat_template, args.system)
+        if plain:
+            text = plain_cot_prompt(msgs) if args.mode == "cot" else render_plain(msgs)
+        else:
+            if args.mode == "cot":
+                if not isinstance(msgs, list):
+                    msgs = [{"role": "user", "content": msgs}]
+                msgs = to_cot(msgs)
+            text = format_prompt(msgs, tok, args.chat_template, args.system)
+        texts.append(text)
         ids, cut = prompt_token_ids(text, tok, args.max_prompt_tokens)
         prompts_ids.append(ids)
         n_cut += cut
     lens = sorted(len(x) for x in prompts_ids)
+    print("first prompt (last 300 chars):", repr(texts[0][-300:]), flush=True)
     print(f"{len(rows)} prompts; tokens median {lens[len(lens) // 2]}, max {lens[-1]}; "
           f"{n_cut} cut to --max-prompt-tokens {args.max_prompt_tokens}", flush=True)
     if n_cut:
@@ -178,8 +220,11 @@ def main():
         cfg = json.loads((Path(args.adapter) / "adapter_config.json").read_text())
         llm_kw = {"enable_lora": True, "max_lora_rank": max(16, int(cfg.get("r", 16)))}
         lora = LoRARequest("adapter", 1, str(Path(args.adapter).resolve()))
+    # plain cot re-tokenizes prompt + reasoning + FINAL_CUE, so leave room for a few extra tokens
+    extra_len = 16 if plain and args.mode == "cot" else 0
     llm = LLM(model=args.model, dtype="bfloat16", seed=args.seed,
-              max_model_len=lens[-1] + max(len(c) for c in choice_ids) + args.max_new_tokens + 8,
+              max_model_len=lens[-1] + max(len(c) for c in choice_ids) + args.max_new_tokens + 8
+              + extra_len,
               enable_prefix_caching=True, gpu_memory_utilization=args.gpu_memory_utilization,
               **llm_kw)
 
@@ -193,6 +238,30 @@ def main():
                           "scores": dict(zip(choices, sc)), "correct": pred == r["answer"],
                           "meta": r["meta"]})
         extra = {"rows_scored_exactly": n_exact}
+    elif plain and args.mode == "cot":
+        # Stage 1: reason. Stage 2: score " Yea" / " Nay" after "\nFinal answer:".
+        sp = SamplingParams(max_tokens=args.max_new_tokens, temperature=0.0,
+                            stop=PLAIN_COT_STOP, repetition_penalty=args.repetition_penalty,
+                            frequency_penalty=args.frequency_penalty)
+        outs = llm.generate([{"prompt_token_ids": x} for x in prompts_ids], sp, lora_request=lora)
+        gens = [o.outputs[0] for o in outs]
+        answer_ids = [prompt_token_ids(plain_answer_prompt(t, g.text), tok,
+                                       args.max_prompt_tokens)[0]
+                      for t, g in zip(texts, gens)]
+        scores, n_exact = logprob_scores(llm, answer_ids, choice_ids, lora)
+        for r, g, sc in zip(rows, gens, scores):
+            pred = choices[max(range(len(choices)), key=sc.__getitem__)]
+            preds.append({"id": r["id"], "gold": r["answer"], "pred": pred,
+                          "scores": dict(zip(choices, sc)), "correct": pred == r["answer"],
+                          "parsed": True, "raw_output": g.text, "n_gen_tokens": len(g.token_ids),
+                          "finish_reason": g.finish_reason, "stop_reason": g.stop_reason,
+                          "stopped_at_final": g.stop_reason == "Final answer",
+                          "free_text_vote": parse_vote(g.text, choices), "meta": r["meta"]})
+        n_gen = [p["n_gen_tokens"] for p in preds]
+        extra = {"mean_gen_tokens": sum(n_gen) / len(n_gen),
+                 "hit_max_new_tokens": sum(p["finish_reason"] == "length" for p in preds),
+                 "stopped_at_final_rate": sum(p["stopped_at_final"] for p in preds) / len(preds),
+                 "rows_scored_exactly": n_exact}
     else:
         sp = SamplingParams(max_tokens=args.max_new_tokens, temperature=0.0)
         outs = llm.generate([{"prompt_token_ids": x} for x in prompts_ids], sp, lora_request=lora)

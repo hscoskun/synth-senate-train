@@ -12,16 +12,37 @@ Party line = predict the senator's caucus majority (uses other senators' votes o
 
 ## Single senators, full test set (2024-01 to 2026-11, 118th + 119th Congress)
 
-| Senator | Votes | Break rate | Party line | No thinking | Thinking | Breaks: no thinking | Breaks: thinking |
-|---|---|---|---|---|---|---|---|
-| Cotton (R-AR) | 1241 | 1.4% | 98.6 | 89.1 | 85.4 | 64.7 | 64.7 |
-| Barrasso (R-WY) | 1226 | 1.6% | 98.4 | 87.2 | 85.7 | 65.0 | 60.0 |
-| Warner (D-VA) | 1216 | 7.7% | 92.3 | 85.0 | 80.8 | 63.8 | 70.2 |
-| King (I-ME) | 1251 | 9.7% | 90.3 | 82.5 | 75.7 | 67.8 | 76.9 |
-| Shaheen (D-NH) | 1218 | 10.4% | 89.6 | 82.8 | 74.9 | 70.9 | 71.7 |
-| Collins (R-ME) | 1277 | 21.8% | 78.2 | **85.0** | 81.6 | 72.7 | 73.7 |
+| Senator | Votes | Break rate | Party line | No thinking | Thinking | Base: thinking | Breaks: no thinking | Breaks: thinking | Breaks: base thinking |
+|---|---|---|---|---|---|---|---|---|---|
+| Cotton (R-AR) | 1241 | 1.4% | 98.6 | 89.1 | 85.4 | 69.3 | 64.7 | 64.7 | 23.5 |
+| Barrasso (R-WY) | 1226 | 1.6% | 98.4 | 87.2 | 85.7 | 70.4 | 65.0 | 60.0 | 35.0 |
+| Warner (D-VA) | 1216 | 7.7% | 92.3 | 85.0 | 80.8 | 59.4 | 63.8 | 70.2 | 70.2 |
+| King (I-ME) | 1251 | 9.7% | 90.3 | 82.5 | 75.7 | 62.7 | 67.8 | 76.9 | 74.4 |
+| Shaheen (D-NH) | 1218 | 10.4% | 89.6 | 82.8 | 74.9 | 61.2 | 70.9 | 71.7 | 77.2 |
+| Collins (R-ME) | 1277 | 21.8% | 78.2 | **85.0** | 81.6 | 65.9 | 72.7 | 73.7 | 58.6 |
 
 Per-run details (CIs, per-label, margin/party breakdowns, McNemar, sample CoT outputs): `results/<experiment>/report.md`.
+
+### Base model (Llama-3.1-8B, no training) with thinking (B-cot-base, 2026-12-15)
+
+The B-cot-base columns above use the base model that the `senate-train-cli` LoRA runs fine-tune. Prompts are the plain-text format used there (no chat template), so the numbers can be compared with those runs. Output: `results/S1-<bioguide>/B-cot-base/`.
+
+How it works:
+- The model reasons after `Answer: Let's think step by step.`, using greedy decoding with frequency penalty 0.5 and at most 512 tokens.
+- Then `\nFinal answer:` is appended, and `" Yea"` / `" Nay"` are scored by log-prob. Nothing is left unparsed.
+- Without the penalty, 18 of 20 smoke-test generations looped until the token limit. The penalty was chosen on loop and finishing rates from 40 Collins test votes, not on accuracy.
+- With the penalty, the model reached "Final answer" by itself on 83–91% of votes. Another 7–13% hit the 512-token limit and got a forced answer.
+
+Takeaways:
+- **Far below Instruct:** B-cot-base is 59–70% accurate, 13–21 points below Instruct with thinking for every senator. McNemar p < 1e-16 for all six.
+- **Below the party line everywhere** by 12–33 points.
+- **Above always-Yea** for five of six senators (Collins is the exception, where always-Yea scores 77.1).
+- **Leans Yea:** it predicts Yea on 73–77% of votes, while these senators vote Yea on 50–64% of them. Collins is the exception, at 65% predicted against 77% actual.
+- **Party breaks follow from that lean, not from skill.**
+  - Democratic-caucus senators: their breaks are 87–98% Yea votes, so the Yea lean scores 70–77% on them, about the same as Instruct.
+  - Cotton: 11 of his 17 breaks are Nay votes, and the model gets 4 of 17 right. Barrasso has only 20 breaks.
+- **The reasoning often invents facts,** such as a nominee's employer or the senator's loyalty percentage.
+- **Meaning for the trainings:** the LoRA runs start from a model that can't do this task well by in-context reasoning alone.
 
 ## First training run: LoRA SFT on G1-118-balanced (2026-12-06)
 

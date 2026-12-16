@@ -1,4 +1,4 @@
-# Baselines: meta-llama/Llama-3.1-8B-Instruct, no training
+# Baselines: Llama-3.1-8B-Instruct (B-lp, B-direct, B-cot) and base Llama-3.1-8B (B-cot-base), no training
 
 Metrics are unweighted, in %, with bootstrap 95% CIs. A generation that cannot be parsed counts as wrong.
 
@@ -9,6 +9,7 @@ Metrics are unweighted, in %, with bootstrap 95% CIs. A generation that cannot b
 | **B-lp** | 89.1 [87.3, 90.9] | 89.2 [87.3, 90.9] | 88.5 [86.6, 90.4] | 85.9 [83.5, 88.2] | 64.7 [41.2, 88.2] | 0.0 | – |
 | **B-direct** | 89.1 [87.3, 90.9] | 89.2 [87.3, 90.9] | 88.5 [86.6, 90.4] | 85.9 [83.5, 88.2] | 64.7 [41.2, 88.2] | 0.0 | 3 |
 | **B-cot** | 85.4 [83.2, 87.3] | 82.8 [80.5, 85.0] | 83.8 [81.4, 85.9] | 78.7 [75.6, 81.5] | 64.7 [41.2, 88.2] | 0.0 | 407 |
+| **B-cot-base** | 69.3 [66.7, 71.7] | 63.9 [61.2, 66.7] | 64.4 [61.4, 67.2] | 51.1 [46.8, 55.3] | 23.5 [5.9, 47.1] | 0.0 | 212 |
 
 ## Reference rules (no model)
 
@@ -31,8 +32,10 @@ Party line is wrong on every party break by definition. On those votes, anything
 | B-direct | Nay | 82.7 | 89.3 | 85.9 |
 | B-cot | Yea | 85.3 | 92.8 | 88.9 |
 | B-cot | Nay | 85.6 | 72.8 | 78.7 |
+| B-cot-base | Yea | 71.8 | 84.5 | 77.6 |
+| B-cot-base | Nay | 62.2 | 43.4 | 51.1 |
 
-Predicted label counts (unweighted): B-lp: {'Yea': 745, 'Nay': 496}; B-direct: {'Yea': 745, 'Nay': 496}; B-cot: {'Yea': 851, 'Nay': 390}
+Predicted label counts (unweighted): B-lp: {'Yea': 745, 'Nay': 496}; B-direct: {'Yea': 745, 'Nay': 496}; B-cot: {'Yea': 851, 'Nay': 390}; B-cot-base: {'Yea': 921, 'Nay': 320}
 
 ## By vote margin
 
@@ -41,6 +44,7 @@ Predicted label counts (unweighted): B-lp: {'Yea': 745, 'Nay': 496}; B-direct: {
 | B-lp | 91.3 | 90.5 | 77.0 |
 | B-direct | 91.3 | 90.5 | 77.0 |
 | B-cot | 86.5 | 89.7 | 74.7 |
+| B-cot-base | 69.6 | 66.8 | 71.3 |
 
 ## By party
 
@@ -49,6 +53,7 @@ Predicted label counts (unweighted): B-lp: {'Yea': 745, 'Nay': 496}; B-direct: {
 | B-lp | 89.1 |
 | B-direct | 89.1 |
 | B-cot | 85.4 |
+| B-cot-base | 69.3 |
 
 ## Paired comparison (McNemar, unweighted)
 
@@ -56,7 +61,10 @@ Predicted label counts (unweighted): B-lp: {'Yea': 745, 'Nay': 496}; B-direct: {
 |---|---|---|---|
 | B-lp vs B-direct | 0 | 0 | 1 |
 | B-lp vs B-cot | 97 | 51 | 0.000194 |
+| B-lp vs B-cot-base | 319 | 73 | 9.1e-38 |
 | B-direct vs B-cot | 97 | 51 | 0.000194 |
+| B-direct vs B-cot-base | 319 | 73 | 9.1e-38 |
+| B-cot vs B-cot-base | 281 | 81 | 5.68e-27 |
 
 ## Sample outputs: B-cot
 
@@ -107,4 +115,29 @@ Mean 407 generated tokens; 0 hit the token limit.
 > 5. **Earlier Votes**: Cotton has voted in line with his party on several recent votes, including supporting a bill to make further continuing appropriations for fiscal year 2024 and overriding a veto on a joint resolution related to the Federal Highway Administration.
 > 
 > 6. **Vote to Predict**: The question is on the Cloture Motion PN1213, which is a motion to invoke cloture on the nomination of Ronald T. Keohane to be an Assistant Secretary of Defense. Given Cotton's strong national security stance and his criticism of President Biden's foreign policy, […]
+
+
+## Sample outputs: B-cot-base
+
+Mean 212 generated tokens; 85 hit the token limit.
+
+**correct**: `s118-2-00002:C001095`, R-AR, On the Nomination; gold Yea, pred Yea
+
+> First, what is the party of the nominee? Republican. Second, what is the party of the senator? Republican. Third, what is the state of the senator? Arkansas. Fourth, what is the state of the nominee? Texas. Fifth, how does Tom Cotton vote on judges in general? He votes for them. Sixth, how does Tom Cotton vote on judges from his own party in general? He votes for them. Seventh, how does Tom Cotton vote on judges from his own party from his own state in general? He votes for them. Eighth, how does Tom Cotton vote on judges from his own party from his own state who are nominated by a president of his own party in general? He votes for them. Ninth, how does Tom Cotton vote on judges who are nominated by a president of his own party in general? He votes for them. Tenth, how does Tom Cotton vote on judges who are nominated by a president of his own party who are white men in general? He votes for them.
+
+**wrong**: `s118-2-00003:C001095`, R-AR, On the Cloture Motion; gold Nay, pred Yea
+
+> First, what is the vote about? It's about a judicial nominee. Second, what is the nominee's name? S. Kato Crews. Third, what is the nominee's gender? Female. Fourth, what is the nominee's age? 45. Fifth, what is the nominee's party affiliation? Republican. Sixth, what state does the nominee come from? Colorado. Seventh, how long has the nominee been in her current position? 2 years and 1 month (since 2022-01-03). Eighth, how long has she been a lawyer? 12 years (since 2012). Ninth, how long has she been a judge? 2 years and 1 month (since 2022-01-03). Tenth, how long has she been a federal judge? None of her judgeships have been federal.
+> 
+> Now let's think about Tom Cotton himself. First, what is his party affiliation? Republican. Second, does he caucus with Republicans or Democrats or both or neither or something else entirely different from either of those two options? Republicans.
+> 
+> Now let's think about Tom Cotton's state of Arkansas and its politics. First, which party controls Arkansas' governorship and state legislature at this time: Democratic or Republican or both or neither or something else entirely different from either of those two options? Republican.
+> 
+> Now let's think about Tom Cotton himself again. First, which party controls his home district in Arkansas: Democratic or Republican or both or neither or something else entirely different from either of those two options?
+> 
+> Now let's think about Tom Cotton again but this time in terms of his record on judicial nominee […]
+
+**party break**: `s118-2-00068:C001095`, R-AR, On the Cloture Motion; gold Yea, pred Yea
+
+> First, what is the motion? It's a motion to invoke cloture on the nomination of Ronald T. Keohane to be an Assistant Secretary of Defense. What does that mean? It means that the Senate is voting on whether to end debate and vote on the nomination. So, what does Tom Cotton think about ending debate and voting on this nomination? He probably thinks it's a good idea, because he wants to get this nominee confirmed as soon as possible. So, he will probably vote in favor of ending debate and voting on the nomination. Therefore, his final answer will be "
 

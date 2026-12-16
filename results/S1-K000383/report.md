@@ -1,4 +1,4 @@
-# Baselines: meta-llama/Llama-3.1-8B-Instruct, no training
+# Baselines: Llama-3.1-8B-Instruct (B-lp, B-direct, B-cot) and base Llama-3.1-8B (B-cot-base), no training
 
 Metrics are unweighted, in %, with bootstrap 95% CIs. A generation that cannot be parsed counts as wrong.
 
@@ -9,6 +9,7 @@ Metrics are unweighted, in %, with bootstrap 95% CIs. A generation that cannot b
 | **B-lp** | 82.5 [80.5, 84.4] | 82.5 [80.5, 84.6] | 82.4 [80.4, 84.4] | 81.3 [78.9, 83.4] | 67.8 [59.5, 75.2] | 0.0 | – |
 | **B-direct** | 82.8 [80.7, 84.8] | 82.8 [80.8, 84.8] | 82.7 [80.7, 84.7] | 81.5 [79.2, 83.7] | 67.8 [59.5, 75.2] | 0.0 | 3 |
 | **B-cot** | 75.7 [73.4, 78.0] | 74.4 [72.0, 76.6] | 74.4 [71.8, 76.9] | 68.7 [65.3, 72.0] | 76.9 [69.4, 84.3] | 0.0 | 390 |
+| **B-cot-base** | 62.7 [60.3, 65.8] | 60.8 [58.5, 63.2] | 59.4 [56.7, 62.2] | 47.6 [43.4, 51.6] | 74.4 [66.9, 81.8] | 0.0 | 269 |
 
 ## Reference rules (no model)
 
@@ -31,8 +32,10 @@ Party line is wrong on every party break by definition. On those votes, anything
 | B-direct | Nay | 80.2 | 82.9 | 81.5 |
 | B-cot | Yea | 71.9 | 90.4 | 80.1 |
 | B-cot | Nay | 83.7 | 58.3 | 68.7 |
+| B-cot-base | Yea | 61.3 | 84.5 | 71.1 |
+| B-cot-base | Nay | 66.9 | 37.0 | 47.6 |
 
-Predicted label counts (unweighted): B-lp: {'Yea': 655, 'Nay': 596}; B-direct: {'Yea': 659, 'Nay': 592}; B-cot: {'Yea': 852, 'Nay': 399}
+Predicted label counts (unweighted): B-lp: {'Yea': 655, 'Nay': 596}; B-direct: {'Yea': 659, 'Nay': 592}; B-cot: {'Yea': 852, 'Nay': 399}; B-cot-base: {'Yea': 934, 'Nay': 317}
 
 ## By vote margin
 
@@ -41,6 +44,7 @@ Predicted label counts (unweighted): B-lp: {'Yea': 655, 'Nay': 596}; B-direct: {
 | B-lp | 83.4 | 80.5 | 80.8 |
 | B-direct | 83.8 | 81.0 | 80.8 |
 | B-cot | 74.0 | 77.9 | 80.8 |
+| B-cot-base | 57.6 | 69.7 | 77.5 |
 
 ## By party
 
@@ -49,6 +53,7 @@ Predicted label counts (unweighted): B-lp: {'Yea': 655, 'Nay': 596}; B-direct: {
 | B-lp | 82.5 |
 | B-direct | 82.8 |
 | B-cot | 75.7 |
+| B-cot-base | 62.7 |
 
 ## Paired comparison (McNemar, unweighted)
 
@@ -56,7 +61,10 @@ Predicted label counts (unweighted): B-lp: {'Yea': 655, 'Nay': 596}; B-direct: {
 |---|---|---|---|
 | B-lp vs B-direct | 3 | 7 | 0.344 |
 | B-lp vs B-cot | 177 | 92 | 2.43e-07 |
+| B-lp vs B-cot-base | 351 | 104 | 2.25e-32 |
 | B-direct vs B-cot | 177 | 88 | 4.88e-08 |
+| B-direct vs B-cot-base | 351 | 100 | 9.26e-34 |
+| B-cot vs B-cot-base | 272 | 110 | 5.96e-17 |
 
 ## Sample outputs: B-cot
 
@@ -115,4 +123,31 @@ Mean 390 generated tokens; 1 hit the token limit.
 > 6. **The Measure**: The joint resolution (S.J. Res. 32) aims to provide congressional disapproval of a rule submitted by the Bureau of Consumer Financial Protection relating to "Small Business Lending Under the Equal Credit Opportunity Act (Regulation B)". This measure is likely to be supported by Democrats, who have been critical of the Trump-era rule.
 > 
 > 7. * […]
+
+
+## Sample outputs: B-cot-base
+
+Mean 269 generated tokens; 140 hit the token limit.
+
+**correct**: `s118-2-00001:K000383`, I-ME, On the Cloture Motion; gold Yea, pred Yea
+
+> First, the senator's party and caucus. King is an independent who caucuses with the Democrats. Second, the state. King represents Maine, which is a blue state. Third, the record. King has a 100% rating from NARAL Pro-Choice America and a 0% rating from National Right to Life Committee. Fourth, speeches. King has not given any recent floor speeches on this issue. Fifth, earlier votes. King voted against cloture on the motion to proceed to S.J.Res. 51 (a joint resolution directing the removal of United States Armed Forces from hostilities in Syria that have not been authorized by Congress) on December 7, 2023.
+> So what does Angus S. King, Jr.'s vote predict? Let's think step by step again.
+> First reason: The senator's party and caucus are Democratic.
+> Second reason: The state is blue.
+> Third reason: The record is pro-choice.
+> Fourth reason: No recent floor speeches on this issue.
+> Fifth reason: Earlier votes are against cloture on the motion to proceed to S.J.Res. 51 (a joint resolution directing the removal of United States Armed Forces from hostilities in Syria that have not been authorized by Congress).
+
+**wrong**: `s118-2-00004:K000383`, I-ME, On the Nomination; gold Yea, pred Nay
+
+> First, what is the measure about? It's about a judge. Second, what does the judge do? The judge decides cases. Third, what kind of cases? Criminal cases. Fourth, who are the parties in these criminal cases? The government and the defendant. Fifth, who is the government? The United States of America. Sixth, who is the defendant? A person accused of a crime. Seventh, who decides whether that person is guilty or not guilty? The jury or judge. Eighth, what does it mean to be guilty or not guilty? It means that if you are guilty you go to jail and if you are not guilty you don't go to jail. Ninth, who decides whether someone goes to jail or not? The judge. Tenth, what does it mean for someone to go to jail or not go to jail? It means that they will be punished for their crime or they won't be punished for their crime.
+> 
+> So now we know that this measure is about a judge deciding whether someone goes to jail or not goes to jail for a crime they committed. And we know that Angus S. King Jr., as an independent senator from Maine who caucuses with Democrats and has a record of voting with Democrats on most issues except when he disagrees with them on specific issues like this one where he voted against confirming judges because he believes they should be confirmed by Congress instead of appointed by presidents without any input from Congress at all which would make it easier for presidents like Donald Trump (who was impeached twice) and Joe Biden (who has been accused of corruption)to a […]
+
+**party break**: `s118-2-00005:K000383`, I-ME, On Overriding the Veto; gold Yea, pred Yea
+
+> First, the senator's party and caucus. King is an independent who caucuses with the Democrats. Second, the state. King represents Maine, which is a blue state. Third, the record. King has a 100% rating from NARAL Pro-Choice America and a 0% rating from National Right to Life Committee. Fourth, speeches. King has not spoken on this measure in the Senate. Fifth, earlier votes on this measure in the Senate. King voted Yea on this measure in the Senate on 2023-10-18 (S.J.Res. 32). Sixth, what does the measure do? The bill would disapprove of a rule issued by the Bureau of Consumer Financial Protection that would require small businesses to disclose information about their lending practices to consumers seeking credit under certain circumstances.
+> 
+> The vote is framed as "Shall S.J.Res. 32 Pass". The bill would disapprove of a rule issued by the Bureau of Consumer Financial Protection that would require small businesses to disclose information about their lending practices to consumers seeking credit under certain circumstances.
 

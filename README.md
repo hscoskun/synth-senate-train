@@ -82,6 +82,22 @@ full split. All conditions use vLLM (`scripts/generate_eval.py`):
 Llama-3.1-Instruct has no built-in thinking mode, so "thinking" here means chain-of-thought
 prompting.
 
+**B-cot-base** is the same thinking baseline on the *base* `meta-llama/Llama-3.1-8B`, the model the
+LoRA runs in `senate-train-cli` fine-tune. Add `--model meta-llama/Llama-3.1-8B --prompt-format plain`.
+Prompts are rendered as plain text exactly as in senate-train-cli. The model reasons after
+`Answer: Let's think step by step.` until it writes "Final answer" (or hits 512 tokens). Then
+`" Yea"`/`" Nay"` are scored by log-prob after `\nFinal answer:`, so no answers are left unparsed.
+`stopped_at_final_rate` in `metrics.json` is the share of rows where the model reached
+"Final answer" by itself.
+
+```bash
+for d in S1-118-nikolai-B001261 S1-118-nikolai-C001035 S1-118-saliha-C001095 \
+         S1-118-saliha-K000383 S1-118-saliha-S001181 S1-118-nikolai-W000805; do
+  sbatch --time=01:00:00 slurm/gen_eval.sbatch data/$d results/S1-${d##*-}/B-cot-base \
+      --mode cot --model meta-llama/Llama-3.1-8B --prompt-format plain
+done
+```
+
 ```bash
 # once, anywhere with the dataset on disk (no GPU; streams the 4 GB test file, ~minutes)
 python scripts/make_eval_sample.py --src ../synth-senate/data/datasets/G1-118-serra-all \

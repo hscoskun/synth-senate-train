@@ -90,6 +90,15 @@ def format_prompt(prompt, tokenizer=None, chat_template=False, system=None) -> s
     return f"{prompt.rstrip()}\nAnswer:"
 
 
+def render_plain(msgs) -> str:
+    """Plain-text prompt for base models (no chat template): the turns' text separated by blank
+    lines, then a newline and 'Answer:'. Same as senate-train-cli's render_prompt(..., "plain"),
+    so base-model baselines see exactly the prompts the LoRA runs were trained on."""
+    if isinstance(msgs, str):
+        msgs = [{"role": "user", "content": msgs}]
+    return "\n\n".join(str(m["content"]).strip() for m in msgs) + "\nAnswer:"
+
+
 def format_answer(answer: str, chat_template=False) -> str:
     """Plain mode puts a space before the answer ("Answer: Yea")."""
     return answer if chat_template else f" {answer}"

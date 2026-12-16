@@ -1,4 +1,4 @@
-# Baselines: meta-llama/Llama-3.1-8B-Instruct, no training
+# Baselines: Llama-3.1-8B-Instruct (B-lp, B-direct, B-cot) and base Llama-3.1-8B (B-cot-base), no training
 
 Metrics are unweighted, in %, with bootstrap 95% CIs. A generation that cannot be parsed counts as wrong.
 
@@ -9,6 +9,7 @@ Metrics are unweighted, in %, with bootstrap 95% CIs. A generation that cannot b
 | **B-lp** | 85.0 [82.9, 86.8] | 78.1 [75.4, 81.1] | 78.5 [76.0, 81.1] | 66.7 [62.4, 70.9] | 72.7 [67.3, 77.7] | 0.0 | – |
 | **B-direct** | 85.0 [82.9, 86.8] | 78.1 [75.4, 81.1] | 78.5 [76.0, 81.1] | 66.7 [62.4, 70.9] | 72.7 [67.3, 77.7] | 0.0 | 3 |
 | **B-cot** | 81.6 [79.3, 83.7] | 66.8 [63.8, 69.7] | 69.2 [65.8, 72.3] | 49.7 [43.6, 54.9] | 73.7 [68.3, 79.1] | 0.0 | 432 |
+| **B-cot-base** | 65.9 [63.0, 68.4] | 60.8 [57.5, 63.9] | 58.5 [55.4, 61.2] | 40.8 [36.2, 45.1] | 58.6 [52.5, 64.4] | 0.0 | 273 |
 
 ## Reference rules (no model)
 
@@ -31,8 +32,10 @@ Party line is wrong on every party break by definition. On those votes, anything
 | B-direct | Nay | 67.8 | 65.5 | 66.7 |
 | B-cot | Yea | 84.0 | 94.1 | 88.7 |
 | B-cot | Nay | 66.7 | 39.6 | 49.7 |
+| B-cot-base | Yea | 82.9 | 70.3 | 76.1 |
+| B-cot-base | Nay | 33.9 | 51.2 | 40.8 |
 
-Predicted label counts (unweighted): B-lp: {'Yea': 994, 'Nay': 283}; B-direct: {'Yea': 994, 'Nay': 283}; B-cot: {'Yea': 1103, 'Nay': 174}
+Predicted label counts (unweighted): B-lp: {'Yea': 994, 'Nay': 283}; B-direct: {'Yea': 994, 'Nay': 283}; B-cot: {'Yea': 1103, 'Nay': 174}; B-cot-base: {'Yea': 835, 'Nay': 442}
 
 ## By vote margin
 
@@ -41,6 +44,7 @@ Predicted label counts (unweighted): B-lp: {'Yea': 994, 'Nay': 283}; B-direct: {
 | B-lp | 81.8 | 91.9 | 90.2 |
 | B-direct | 81.8 | 91.9 | 90.2 |
 | B-cot | 78.3 | 89.4 | 86.4 |
+| B-cot-base | 65.9 | 67.1 | 64.7 |
 
 ## By party
 
@@ -49,6 +53,7 @@ Predicted label counts (unweighted): B-lp: {'Yea': 994, 'Nay': 283}; B-direct: {
 | B-lp | 85.0 |
 | B-direct | 85.0 |
 | B-cot | 81.6 |
+| B-cot-base | 65.9 |
 
 ## Paired comparison (McNemar, unweighted)
 
@@ -56,7 +61,10 @@ Predicted label counts (unweighted): B-lp: {'Yea': 994, 'Nay': 283}; B-direct: {
 |---|---|---|---|
 | B-lp vs B-direct | 0 | 0 | 1 |
 | B-lp vs B-cot | 107 | 64 | 0.00125 |
+| B-lp vs B-cot-base | 333 | 90 | 7.28e-34 |
 | B-direct vs B-cot | 107 | 64 | 0.00125 |
+| B-direct vs B-cot-base | 333 | 90 | 7.28e-34 |
+| B-cot vs B-cot-base | 313 | 113 | 8.33e-23 |
 
 ## Sample outputs: B-cot
 
@@ -109,4 +117,45 @@ Mean 432 generated tokens; 0 hit the token limit.
 > 5. **Earlier Votes**: Senator Collins has voted in favor of cloture motions for several judicial nominees, including PN1020, PN1103, PN981, PN900, PN771, PN769, PN904, and PN876. This suggests that she is likely to support the confirmation process for judicial nominees.
 > 
 > 6. **The Measure**: The vote in question is on the Cloture Motion PN376, which pertains to the confirmation of S. Kato Crews to be a U.S. District Judge for […]
+
+
+## Sample outputs: B-cot-base
+
+Mean 273 generated tokens; 165 hit the token limit.
+
+**correct**: `s118-2-00001:C001035`, R-ME, On the Cloture Motion; gold Yea, pred Yea
+
+> First, the senator's party and caucus. The senator is a Republican, and the caucus is Republicans. Second, the state. The senator is from Maine. Third, the record. The senator has voted with her party 93% of the time in this Congress. Fourth, speeches. The senator has not given any recent floor speeches on this issue. Fifth, earlier votes. The senator has not voted on this issue before in this Congress.
+> 
+> Now let's think about what the measure does and how it is framed.
+> The measure is a judicial nomination to be a U.S. District Judge for the Southern District of Texas.
+> The measure is framed as "Motion to Invoke Cloture: John A. Kazen to be U.S. District Judge for the Southern District of Texas".
+> 
+> Now let's think about what we know about Susan M. Collins.
+> The senator's party and caucus are Republicans.
+> The senator is from Maine.
+> The senator has voted with her party 93% of the time in this Congress.
+> The senator has not given any recent floor speeches on this issue.
+> The senator has not voted on this issue before in this Congress.
+> 
+> Now let's think about what we know about John A. Kazen to be U.S. District Judge for the Southern District of Texas.
+> We don't know anything about John A. Kazen to be U.S. District Judge for the Southern District of Texas.
+> 
+> Now let's think about what we know about Motion to Invoke Cloture: John A. Kazen to be U.S. District Judge for the Southern District of Texas.
+> We don't know anything about Motion to Invoke Cloture: John A. Kazen to be U.S. District Ju […]
+
+**wrong**: `s118-2-00006:C001035`, R-ME, On the Cloture Motion; gold Yea, pred Nay
+
+> First, the party and caucus. Collins is a Republican, and Republicans are generally against this nominee. Second, the state. Collins is from Maine, which is a blue state. Third, the record. Collins has voted against similar nominees in the past. Fourth, speeches. Collins has not made any recent speeches on this issue. Fifth, earlier votes. Collins has voted against similar nominees in the past.
+> So what does that mean? It means that Susan M. Collins will vote Nay.
+
+**party break**: `s118-2-00003:C001035`, R-ME, On the Cloture Motion; gold Yea, pred Yea
+
+> First, the senator's party and caucus. She is a Republican, and she caucuses with the Republicans. Second, her state. She represents Maine. Third, her record. She has voted with the Republicans 93% of the time in this Congress. Fourth, her speeches on the floor of the Senate. She has spoken about border security and government funding recently on the floor of the Senate. Fifth, earlier votes on similar measures. She voted to confirm John A. Kazen to be United States District Judge for the Southern District of Texas on January 9th, 2024; she voted to confirm Sara E. Hill to be United States District Judge for the Northern District of Oklahoma on December 19th, 2023; she voted to confirm Christopher Charles Fonzone to be an Assistant Attorney General on December 19th, 2023; she voted to confirm Martin O'Malley to be Commissioner of Social Security for the remainder of the term expiring January 19, 2025 on December 18th, 2023; she voted to confirm Brandon S. Long to be United States District Judge for the Eastern District of Louisiana on December 14th, 2023; and she voted to confirm Jerry Edwards Jr., to be United States District Judge for the Western District of Louisiana on December 14th, 2023.
+> 
+> Now let's think about what this measure does and how it is framed.
+> 
+> This measure is a motion that would invoke cloture (end debate) on S.Kato Crews's nomination as a U.S.District Judge for Colorado.
+> 
+> The motion is sponsored by Senator John Cornyn (R-TX), who is a member of both parties […]
 
