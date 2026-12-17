@@ -1,0 +1,13 @@
+run_id,n_test,n_tie,model_acc,metrics_json_acc,b2_acc,metrics_json_b2,matches_metrics_json
+S1-118-saliha-K000383__zeroshot,1251,1,0.6803,0.6803,0.9033,0.9033,True
+S1-118-saliha-K000383__lora__s0,1251,1,0.761,0.761,0.9033,0.9033,True
+S1-118-saliha-S001181__zeroshot,1218,1,0.6544,0.6544,0.8957,0.8957,True
+S1-118-saliha-S001181__lora__s0,1218,1,0.8473,0.8473,0.8957,0.8957,True
+S1-118-saliha-C001095__zeroshot,1241,1,0.7019,0.7019,0.9863,0.9863,True
+S1-118-saliha-C001095__lora__s0,1241,1,0.8952,0.8952,0.9863,0.9863,True
+S1-118-nikolai-C001035__zeroshot,1277,0,0.8254,0.8254,0.7823,0.7823,True
+S1-118-nikolai-C001035__lora__s0,1277,0,0.8755,0.8755,0.7823,0.7823,True
+S1-118-nikolai-W000805__zeroshot,1216,0,0.5954,0.5954,0.9227,0.9227,True
+S1-118-nikolai-W000805__lora__s0,1216,0,0.8725,0.8725,0.9227,0.9227,True
+S1-118-nikolai-B001261__zeroshot,1226,1,0.7268,0.7268,0.9829,0.9829,True
+S1-118-nikolai-B001261__lora__s0,1226,1,0.9225,0.9225,0.9829,0.9829,True

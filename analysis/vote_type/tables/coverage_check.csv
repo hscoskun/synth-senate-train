@@ -1,0 +1,13 @@
+senator,condition,n_test,n_in_groups,model_acc_reproduced,b2_acc_reproduced
+K000383,zeroshot,1251,1251,True,True
+K000383,lora,1251,1251,True,True
+S001181,zeroshot,1218,1218,True,True
+S001181,lora,1218,1218,True,True
+C001095,zeroshot,1241,1241,True,True
+C001095,lora,1241,1241,True,True
+C001035,zeroshot,1277,1277,True,True
+C001035,lora,1277,1277,True,True
+W000805,zeroshot,1216,1216,True,True
+W000805,lora,1216,1216,True,True
+B001261,zeroshot,1226,1226,True,True
+B001261,lora,1226,1226,True,True
